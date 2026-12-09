@@ -80,7 +80,7 @@ public final class EyeEvents {
         }
     }
 
-    /** /olhos status | /olhos definir <jogador> <esquerdo|direito> <normal|removido|byakugan|sharingan|mangekyo|eternal> [dono] */
+    /** /olhos status | /olhos definir <jogador> <esquerdo|direito> <normal|removido|byakugan|sharingan|mangekyo|eternal|rinnegan> [dono] */
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("olhos")
@@ -95,7 +95,7 @@ public final class EyeEvents {
                                         .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(new String[]{"esquerdo", "direito"}, b))
                                         .then(Commands.argument("tipo", StringArgumentType.word())
                                                 .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                                        new String[]{"normal", "removido", "byakugan", "sharingan", "mangekyo", "eternal"}, b))
+                                                        new String[]{"normal", "removido", "byakugan", "sharingan", "mangekyo", "eternal", "rinnegan"}, b))
                                                 .executes(ctx -> define(ctx.getSource(), EntityArgument.getPlayer(ctx, "jogador"),
                                                         StringArgumentType.getString(ctx, "lado"), StringArgumentType.getString(ctx, "tipo"), ""))
                                                 .then(Commands.argument("dono", StringArgumentType.word())
@@ -117,7 +117,7 @@ public final class EyeEvents {
         EyeType type = null;
         for (EyeType candidate : EyeType.values()) if (candidate.id.equals(tipo) || (tipo.equals("removido") && candidate == EyeType.REMOVED)) type = candidate;
         if (side == null || type == null) {
-            source.sendFailure(Component.literal("Uso: /olhos definir <jogador> <esquerdo|direito> <normal|removido|byakugan|sharingan|mangekyo|eternal> [dono]"));
+            source.sendFailure(Component.literal("Uso: /olhos definir <jogador> <esquerdo|direito> <normal|removido|byakugan|sharingan|mangekyo|eternal|rinnegan> [dono]"));
             return 0;
         }
         EyeManager.forceSet(target, side, new Eye(type, dono));

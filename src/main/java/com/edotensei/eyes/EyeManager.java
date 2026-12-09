@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +28,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.joml.Vector3f;
 
 /**
@@ -261,6 +263,7 @@ public final class EyeManager {
     private static final String ADV_SHARINGAN = "narutoto:learn_sharingan";
     private static final String ADV_MANGEKYO = "narutoto:learn_mangekyo_sasuke";
     private static final String ADV_ETERNAL = "narutoto:learn_eternal_sasuke";
+    private static final String ADV_RINNEGAN = "narutoto:learn_rinnegan";
 
     @Nullable
     private static Advancement advancement(ServerPlayer player, String id) {
@@ -293,9 +296,9 @@ public final class EyeManager {
         if (vars == null) return;
         boolean advS = isDone(player, ADV_SHARINGAN);
         boolean advB = isDone(player, ADV_BYAKUGAN);
-        int level = isDone(player, ADV_ETERNAL) ? 3 : isDone(player, ADV_MANGEKYO) ? 2 : 1;
+        int level = isDone(player, ADV_RINNEGAN) ? 4 : isDone(player, ADV_ETERNAL) ? 3 : isDone(player, ADV_MANGEKYO) ? 2 : 1;
         String owner = NarutoBridge.getString(vars, "mangekyo_owner").toLowerCase();
-        Eye sharingan = new Eye(EyeType.sharinganOfLevel(level), level >= 2 ? owner : "");
+        Eye sharingan = new Eye(EyeType.sharinganOfLevel(level), level >= 2 && level < 4 ? owner : "");
         Eye byakugan = Eye.of(EyeType.BYAKUGAN);
         boolean tS = NarutoBridge.getBoolean(vars, "sharingan_transplant");
         boolean tB = NarutoBridge.getBoolean(vars, "byakugan_transplant");
@@ -422,6 +425,17 @@ public final class EyeManager {
             }
         }
 
+        // (1b) Rinnegan nativo (conquista do Narutoto, nao concedida pelo addon): os olhos Eternos viram Rinnegan
+        if (isDone(player, ADV_RINNEGAN) && !eyes.grantedRinnegan) {
+            for (EyeSide side : EyeSide.values()) {
+                Eye eye = eyes.get(side);
+                if (eye.type == EyeType.ETERNAL) {
+                    eyes.set(side, Eye.of(EyeType.RINNEGAN));
+                    eyesChanged = true;
+                }
+            }
+        }
+
         // (2) Evolucao pela tecla de upgrade do Narutoto (Sharingan -> Mangekyou). O Eterno NUNCA vem da forma
         //     ativa: so existe com olhos Eternos (despertados com os olhos do Itachi do mod).
         int form = (int) NarutoBridge.getDouble(vars, "if_sharigan", 0);
@@ -469,12 +483,21 @@ public final class EyeManager {
             forced = true;
             varsChanged = true;
         }
-        if (form >= 1 && form <= 3) {
+        if (form >= 1 && form <= 4) {
             int allowed = level == 0 ? 0 : Math.min(form, level);
             if (allowed != form) {
                 NarutoBridge.setDouble(vars, "if_sharigan", allowed);
                 forced = true;
                 varsChanged = true;
+            }
+        }
+        // Rinnegan puro (sem Sharingan): apertar B abre o Rinnegan direto, sem passar pelas outras formas
+        if (NarutoBridge.getDouble(vars, "if_sharigan", 0) == 1 && level == 4 && onlyRinnegan(eyes)) {
+            NarutoBridge.setDouble(vars, "if_sharigan", 4);
+            varsChanged = true;
+            SoundEvent rinneganOpen = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("narutoto", "rinnegan_open"));
+            if (rinneganOpen != null) {
+                player.level().playSound(null, player.blockPosition(), rinneganOpen, SoundSource.PLAYERS, 2.0F, 1.0F);
             }
         }
         // "mangekyo_owner" so e alterado para os donos que o Narutoto conhece (sasuke / obito)
@@ -544,6 +567,17 @@ public final class EyeManager {
                 eyes.save(player);
             }
             if (level >= 3) setAdvancement(player, ADV_ETERNAL, true);
+            if (level >= 4) {
+                if (!isDone(player, ADV_RINNEGAN)) {
+                    setAdvancement(player, ADV_RINNEGAN, true);
+                    eyes.grantedRinnegan = true;
+                    eyes.save(player);
+                }
+            } else if (eyes.grantedRinnegan) {
+                setAdvancement(player, ADV_RINNEGAN, false);
+                eyes.grantedRinnegan = false;
+                eyes.save(player);
+            }
         }
     }
 
@@ -567,6 +601,19 @@ public final class EyeManager {
         }
         player.displayClientMessage(Component.translatable("message.edotensei.eternal_awakened"), false);
         return true;
+    }
+
+    /** true se TODOS os olhos da familia Sharingan sao Rinnegan (e ha pelo menos um). */
+    private static boolean onlyRinnegan(PlayerEyes eyes) {
+        boolean any = false;
+        for (EyeSide side : EyeSide.values()) {
+            Eye eye = eyes.get(side);
+            if (eye.type.family == EyeType.Family.SHARINGAN) {
+                if (eye.type != EyeType.RINNEGAN) return false;
+                any = true;
+            }
+        }
+        return any;
     }
 
     private static boolean isItachiMangekyo(Eye eye) {

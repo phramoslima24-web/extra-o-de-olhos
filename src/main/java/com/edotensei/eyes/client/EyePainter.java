@@ -39,6 +39,9 @@ final class EyePainter {
             case ETERNAL:
                 iris = 0xFF5A0A5A;
                 break;
+            case RINNEGAN:
+                iris = 0xFFB9A4DC;
+                break;
             default:
                 iris = 0xFF4A3220;
                 break;
@@ -66,6 +69,12 @@ final class EyePainter {
                 ellipse(g, cx, cy, 3, 3, 0xFF000000);
                 g.fill(cx - 1, cy - ir + 2, cx + 2, cy + ir - 1, 0xFF000000);
                 g.fill(cx - ir + 2, cy - 1, cx + ir - 1, cy + 2, 0xFF000000);
+                break;
+            case RINNEGAN:
+                for (int r = ir - 2; r > 2; r -= 3) {
+                    ellipse(g, cx, cy, r, r, ((r / 3) % 2 == 0) ? 0xFF6E4FA8 : 0xFFD6C8F0);
+                }
+                ellipse(g, cx, cy, 2, 2, 0xFF1A0F2E);
                 break;
             default:
                 ellipse(g, cx, cy, 3, 3, 0xFF000000);

@@ -31,6 +31,7 @@ public class EyeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
     private static final ResourceLocation MANGEKYO_SASUKE = new ResourceLocation("narutoto", "textures/entities/mangekyou_sasuke.png");
     private static final ResourceLocation MANGEKYO_OBITO = new ResourceLocation("narutoto", "textures/entities/mangekyou_obito.png");
     private static final ResourceLocation ETERNAL = new ResourceLocation("narutoto", "textures/entities/eternal_sasuke.png");
+    private static final ResourceLocation RINNEGAN = new ResourceLocation("narutoto", "textures/entities/rinnegan2.png");
     private static final ResourceLocation SOCKET = new ResourceLocation("edotensei", "textures/entity/eye_socket.png");
 
     public EyeLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
@@ -76,9 +77,11 @@ public class EyeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
                 return byakuganActive ? BYAKUGAN : null;
             case SHARINGAN:
             case MANGEKYO:
-            case ETERNAL: {
-                if (form < 1 || form > 3) return null;
+            case ETERNAL:
+            case RINNEGAN: {
+                if (form < 1 || form > 4) return null;
                 int level = Math.min(eye.type.level, form);
+                if (level >= 4) return RINNEGAN;
                 if (level >= 3) return ETERNAL;
                 if (level == 2) {
                     String owner = eye.owner.toLowerCase();

@@ -15,18 +15,24 @@ Integrado ao addon Edo Tensei (`com.edotensei.eyes`, versão 1.2.0). Requer o Na
 A tecla P pode ser alterada em *Controles → Edo Tensei*.
 
 ## Itens
-`human_eye`, `byakugan_eye`, `sharingan_eye`, `mangekyo_eye` (NBT `Owner`), `eternal_eye`.
+`human_eye`, `byakugan_eye`, `sharingan_eye`, `mangekyo_eye` (NBT `Owner`), `eternal_eye`, `rinnegan_eye`.
 Um olho substituído ou retirado volta ao inventário como item (nada é perdido). Olho humano comum também vira item e, instalado, restaura a visão.
 
 ## De onde vêm os olhos (`EyeSources`)
 Uchiha NPC 1/2/3 → Sharingan; Itachi, Sasuke → Mangekyou; Kakashi → Sharingan (só olho esquerdo); Hyuga NPC, Neji → Byakugan;
-Madara e Shisui (Edo Tensei, quando mortos e não convocados) → Mangekyou. Qualquer corpo fora da tabela não permite extração.
+Madara e Shisui (Edo Tensei, quando mortos e não convocados) → Mangekyou. Pain (`pain_npc`) → **Rinnegan** (os dois olhos). Qualquer corpo fora da tabela não permite extração.
 Para adicionar um clã/Dojutsu: uma linha em `EyeSources`, um valor em `EyeType`, um item em `ModRegistry` e a textura em `client/EyeLayer`.
 
 ## Mangekyou Eterno (regra do addon)
 * **Uchiha / Hyuga de nascença:** o despertar ORIGINAL do Narutoto continua igual (ex.: Uchiha com pouca vida e atributo de dojutsu alto ganha o Sharingan sozinho). Quando o Narutoto concede a conquista, os olhos comuns viram Sharingan/Byakugan (os dois olhos para quem é do clã). O Mangekyou continua pela tecla de upgrade. O addon nunca revoga conquistas nativas — só as que ele mesmo concedeu. Só o **Eterno** passa pelo sistema do mod.
 * **Eterno:** o caminho original do Narutoto (ícone do Eterno / botão do painel / olho do Itachi do Narutoto) **não desperta mais** o Eterno: a conquista é revogada na hora, com aviso.
 * **Como despertar:** ter possuído o Mangekyou do **Sasuke** (nativo, ou o olho extraído do corpo dele) e instalar os **dois olhos Mangekyou do Itachi** (extraídos do corpo do Itachi do mod) nos DOIS olhos. Os dois olhos viram Eternos, o addon libera `learn_eternal_sasuke` e a tecla de upgrade do Narutoto leva ao Eterno.
+
+## Rinnegan (olhos do Pain)
+* Extraia o Rinnegan do corpo do Pain (SHIFT + botão direito). O item `rinnegan_eye` é instalado como qualquer outro olho.
+* **Rinnegan sem Sharingan:** com os DOIS olhos Rinnegan (e nenhum olho Sharingan), apertar **B** abre o Rinnegan direto, sem precisar do Sharingan nem do Eterno. B de novo fecha (comportamento original do Narutoto). O addon libera as conquistas necessárias (`learn_sharingan` … `learn_rinnegan`) e as retira se os olhos saírem.
+* Com um olho Rinnegan e outro Sharingan, B abre a forma Sharingan do Narutoto (o Narutoto só tem uma forma ativa por vez); para os poderes do Rinnegan, os dois olhos precisam ser Rinnegan.
+* Quem chega ao Rinnegan pelo caminho original do Narutoto (Eterno + conquista do Rinnegan) continua igual: os olhos Eternos viram Rinnegan.
 
 ## Arquitetura
 * **Cadáveres**: reaproveita o `CorpseEntity` (campo novo `extractedEyes`, salvo em NBT) e o `HokageEntity` morto (NBT persistente). A interação fica em `ForgeEvents.onEntityInteract` (ramo SHIFT, depois do ramo da seringa).

@@ -21,6 +21,8 @@ public final class PlayerEyes {
     /** Conquistas learn_sharingan / learn_byakugan concedidas por ESTE addon (so essas ele pode revogar). */
     public boolean grantedSharingan;
     public boolean grantedByakugan;
+    /** Conquista learn_rinnegan concedida por este addon (olhos Rinnegan). */
+    public boolean grantedRinnegan;
     /** O Sharingan / Byakugan de nascenca (despertar original do Narutoto) ja foi convertido em olhos. */
     public boolean nativeSharingan;
     public boolean nativeByakugan;
@@ -59,6 +61,7 @@ public final class PlayerEyes {
         c.grantedMangekyo = grantedMangekyo;
         c.grantedSharingan = grantedSharingan;
         c.grantedByakugan = grantedByakugan;
+        c.grantedRinnegan = grantedRinnegan;
         c.nativeSharingan = nativeSharingan;
         c.nativeByakugan = nativeByakugan;
         return c;
@@ -73,6 +76,7 @@ public final class PlayerEyes {
         tag.putBoolean("GrantedM", grantedMangekyo);
         tag.putBoolean("GrantedS", grantedSharingan);
         tag.putBoolean("GrantedB", grantedByakugan);
+        tag.putBoolean("GrantedR", grantedRinnegan);
         tag.putBoolean("NativeS", nativeSharingan);
         tag.putBoolean("NativeB", nativeByakugan);
         return tag;
@@ -88,6 +92,7 @@ public final class PlayerEyes {
         eyes.grantedMangekyo = tag.getBoolean("GrantedM");
         eyes.grantedSharingan = tag.getBoolean("GrantedS");
         eyes.grantedByakugan = tag.getBoolean("GrantedB");
+        eyes.grantedRinnegan = tag.getBoolean("GrantedR");
         eyes.nativeSharingan = tag.getBoolean("NativeS");
         eyes.nativeByakugan = tag.getBoolean("NativeB");
         return eyes;

@@ -55,6 +55,7 @@ public final class ModRegistry {
     public static final RegistryObject<Item> SHARINGAN_EYE = ITEMS.register("sharingan_eye", () -> new EyeItem(EyeType.SHARINGAN));
     public static final RegistryObject<Item> MANGEKYO_EYE = ITEMS.register("mangekyo_eye", () -> new EyeItem(EyeType.MANGEKYO));
     public static final RegistryObject<Item> ETERNAL_EYE = ITEMS.register("eternal_eye", () -> new EyeItem(EyeType.ETERNAL));
+    public static final RegistryObject<Item> RINNEGAN_EYE = ITEMS.register("rinnegan_eye", () -> new EyeItem(EyeType.RINNEGAN));
 
     // Hokages (entidades + spawn eggs)
     public static final Map<HokageEntity.Kind, RegistryObject<EntityType<HokageEntity>>> HOKAGES = new EnumMap<>(HokageEntity.Kind.class);

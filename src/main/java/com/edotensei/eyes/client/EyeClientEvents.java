@@ -66,6 +66,7 @@ public final class EyeClientEvents {
             REPLACED.add("net.mcreator.narutoto.client.SharinganRenderProcedure");
             REPLACED.add("net.mcreator.narutoto.client.MangekyoRenderProcedure");
             REPLACED.add("net.mcreator.narutoto.client.EternalRenderProcedure");
+            REPLACED.add("net.mcreator.narutoto.client.RinneganRenderProcedure");
         }
 
         @SubscribeEvent

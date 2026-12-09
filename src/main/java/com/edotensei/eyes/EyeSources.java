@@ -37,6 +37,8 @@ public final class EyeSources {
         // Cla Hyuga
         register("narutoto:hyuga_npc", EyeType.BYAKUGAN, "", true, true);
         register("narutoto:neji_npc", EyeType.BYAKUGAN, "", true, true);
+        // Pain (Nagato): Rinnegan
+        register("narutoto:pain_npc", EyeType.RINNEGAN, "pain", true, true);
         // Hokages revividos/mortos do Edo Tensei que possuem Mangekyou
         register("edotensei:madara", EyeType.MANGEKYO, "madara", true, true);
         register("edotensei:shisui", EyeType.MANGEKYO, "shisui", true, true);

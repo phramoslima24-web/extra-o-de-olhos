@@ -91,5 +91,8 @@
   "message.edotensei.eye_installed": "%s instalado: %s.",
   "message.edotensei.eternal_blocked": "§cO Mangekyou Eterno não desperta mais por esse caminho. Instale os olhos Mangekyou do Itachi (extraídos do corpo dele) nos DOIS olhos.",
   "message.edotensei.eternal_needs_sasuke": "§7Os olhos do Itachi estão instalados, mas falta ter possuído o Mangekyou do Sasuke para despertar o Eterno.",
-  "message.edotensei.eternal_awakened": "§5Seus olhos despertaram o Mangekyou Eterno!"
+  "message.edotensei.eternal_awakened": "§5Seus olhos despertaram o Mangekyou Eterno!",
+  "item.edotensei.rinnegan_eye": "Olho com Rinnegan",
+  "eye.edotensei.rinnegan": "Rinnegan",
+  "eye_owner.edotensei.pain": "Pain (Nagato)"
 }

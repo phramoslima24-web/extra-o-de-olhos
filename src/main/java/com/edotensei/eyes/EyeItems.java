@@ -20,6 +20,8 @@ public final class EyeItems {
                 return ModRegistry.MANGEKYO_EYE;
             case ETERNAL:
                 return ModRegistry.ETERNAL_EYE;
+            case RINNEGAN:
+                return ModRegistry.RINNEGAN_EYE;
             default:
                 return ModRegistry.HUMAN_EYE;
         }
