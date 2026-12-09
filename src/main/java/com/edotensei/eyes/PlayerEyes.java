@@ -18,6 +18,12 @@ public final class PlayerEyes {
     public boolean sasukePath;
     /** A conquista learn_mangekyo_sasuke foi concedida por ESTE addon (so entao ela pode ser revogada por ele). */
     public boolean grantedMangekyo;
+    /** Conquistas learn_sharingan / learn_byakugan concedidas por ESTE addon (so essas ele pode revogar). */
+    public boolean grantedSharingan;
+    public boolean grantedByakugan;
+    /** O Sharingan / Byakugan de nascenca (despertar original do Narutoto) ja foi convertido em olhos. */
+    public boolean nativeSharingan;
+    public boolean nativeByakugan;
 
     public Eye get(EyeSide side) {
         return side == EyeSide.LEFT ? left : right;
@@ -51,6 +57,10 @@ public final class PlayerEyes {
         c.initialized = initialized;
         c.sasukePath = sasukePath;
         c.grantedMangekyo = grantedMangekyo;
+        c.grantedSharingan = grantedSharingan;
+        c.grantedByakugan = grantedByakugan;
+        c.nativeSharingan = nativeSharingan;
+        c.nativeByakugan = nativeByakugan;
         return c;
     }
 
@@ -61,6 +71,10 @@ public final class PlayerEyes {
         tag.putBoolean("Init", initialized);
         tag.putBoolean("SasukePath", sasukePath);
         tag.putBoolean("GrantedM", grantedMangekyo);
+        tag.putBoolean("GrantedS", grantedSharingan);
+        tag.putBoolean("GrantedB", grantedByakugan);
+        tag.putBoolean("NativeS", nativeSharingan);
+        tag.putBoolean("NativeB", nativeByakugan);
         return tag;
     }
 
@@ -72,6 +86,10 @@ public final class PlayerEyes {
         eyes.initialized = tag.getBoolean("Init");
         eyes.sasukePath = tag.getBoolean("SasukePath");
         eyes.grantedMangekyo = tag.getBoolean("GrantedM");
+        eyes.grantedSharingan = tag.getBoolean("GrantedS");
+        eyes.grantedByakugan = tag.getBoolean("GrantedB");
+        eyes.nativeSharingan = tag.getBoolean("NativeS");
+        eyes.nativeByakugan = tag.getBoolean("NativeB");
         return eyes;
     }
 

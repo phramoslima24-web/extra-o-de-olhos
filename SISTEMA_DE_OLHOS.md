@@ -24,7 +24,7 @@ Madara e Shisui (Edo Tensei, quando mortos e não convocados) → Mangekyou. Qua
 Para adicionar um clã/Dojutsu: uma linha em `EyeSources`, um valor em `EyeType`, um item em `ModRegistry` e a textura em `client/EyeLayer`.
 
 ## Mangekyou Eterno (regra do addon)
-* **Uchiha / quem já usa o Narutoto:** a progressão original continua igual (Sharingan → Mangekyou pela tecla de upgrade, conquistas nativas nunca são revogadas pelo addon).
+* **Uchiha / Hyuga de nascença:** o despertar ORIGINAL do Narutoto continua igual (ex.: Uchiha com pouca vida e atributo de dojutsu alto ganha o Sharingan sozinho). Quando o Narutoto concede a conquista, os olhos comuns viram Sharingan/Byakugan (os dois olhos para quem é do clã). O Mangekyou continua pela tecla de upgrade. O addon nunca revoga conquistas nativas — só as que ele mesmo concedeu. Só o **Eterno** passa pelo sistema do mod.
 * **Eterno:** o caminho original do Narutoto (ícone do Eterno / botão do painel / olho do Itachi do Narutoto) **não desperta mais** o Eterno: a conquista é revogada na hora, com aviso.
 * **Como despertar:** ter possuído o Mangekyou do **Sasuke** (nativo, ou o olho extraído do corpo dele) e instalar os **dois olhos Mangekyou do Itachi** (extraídos do corpo do Itachi do mod) nos DOIS olhos. Os dois olhos viram Eternos, o addon libera `learn_eternal_sasuke` e a tecla de upgrade do Narutoto leva ao Eterno.
 

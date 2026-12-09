@@ -255,6 +255,8 @@ public final class EyeManager {
 
     // ------------------------------------------------------------------ ponte com o Narutoto
 
+    private static final String ADV_UCHIHA = "narutoto:uchiha_clan";
+    private static final String ADV_HYUGA = "narutoto:hyuga_clan";
     private static final String ADV_BYAKUGAN = "narutoto:learn_byakugan";
     private static final String ADV_SHARINGAN = "narutoto:learn_sharingan";
     private static final String ADV_MANGEKYO = "narutoto:learn_mangekyo_sasuke";
@@ -307,6 +309,8 @@ public final class EyeManager {
             eyes.left = byakugan;
             eyes.right = tB ? Eye.NORMAL : byakugan;
         }
+        eyes.nativeSharingan = advS;
+        eyes.nativeByakugan = advB;
         // Quem ja tem o Mangekyou do Sasuke pelo Narutoto original ja percorreu o "caminho do Sasuke"
         if (isDone(player, ADV_MANGEKYO) && "sasuke".equals(owner)) eyes.sasukePath = true;
         eyes.initialized = true;
@@ -338,6 +342,41 @@ public final class EyeManager {
         return changed;
     }
 
+    /**
+     * Despertar ORIGINAL do Narutoto preservado: quando o Narutoto concede learn_sharingan / learn_byakugan
+     * (ex.: Uchiha com pouca vida e atributo de dojutsu alto), os olhos comuns viram Sharingan/Byakugan.
+     * Cla Uchiha/Hyuga: os dois olhos; qualquer outro caminho: um olho so (como o transplante original).
+     */
+    private static boolean adoptNativeAwakening(ServerPlayer player, PlayerEyes eyes) {
+        boolean changed = false;
+        if (!eyes.nativeSharingan && !eyes.grantedSharingan && !eyes.hasFamily(EyeType.Family.SHARINGAN)
+                && isDone(player, ADV_SHARINGAN)) {
+            if (fillNormalSlots(eyes, Eye.of(EyeType.SHARINGAN), isDone(player, ADV_UCHIHA))) {
+                eyes.nativeSharingan = true;
+                changed = true;
+            }
+        }
+        if (!eyes.nativeByakugan && !eyes.grantedByakugan && !eyes.has(EyeType.BYAKUGAN)
+                && isDone(player, ADV_BYAKUGAN)) {
+            if (fillNormalSlots(eyes, Eye.of(EyeType.BYAKUGAN), isDone(player, ADV_HYUGA))) {
+                eyes.nativeByakugan = true;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private static boolean fillNormalSlots(PlayerEyes eyes, Eye eye, boolean both) {
+        boolean any = false;
+        for (EyeSide side : EyeSide.values()) {
+            if (eyes.get(side).type == EyeType.NORMAL && (both || !any)) {
+                eyes.set(side, eye);
+                any = true;
+            }
+        }
+        return any;
+    }
+
     @Nullable
     private static EyeSide freeSlot(PlayerEyes eyes) {
         if (eyes.left.type == EyeType.NORMAL) return EyeSide.LEFT;
@@ -363,6 +402,7 @@ public final class EyeManager {
         if (vars == null || !eyes.initialized) return;
 
         boolean eyesChanged = adoptOriginalTransplants(player, eyes, vars);
+        eyesChanged |= adoptNativeAwakening(player, eyes);
         boolean varsChanged = eyesChanged;
         String ownerVar = NarutoBridge.getString(vars, "mangekyo_owner").toLowerCase();
 
@@ -468,8 +508,29 @@ public final class EyeManager {
         }
 
         if (full) {
-            setAdvancement(player, ADV_BYAKUGAN, hasByakugan);
-            setAdvancement(player, ADV_SHARINGAN, level >= 1);
+            // Concede o que os olhos exigem; so revoga o que ESTE addon concedeu (despertar nativo nunca e tocado)
+            if (hasByakugan) {
+                if (!isDone(player, ADV_BYAKUGAN)) {
+                    setAdvancement(player, ADV_BYAKUGAN, true);
+                    eyes.grantedByakugan = true;
+                    eyes.save(player);
+                }
+            } else if (eyes.grantedByakugan) {
+                setAdvancement(player, ADV_BYAKUGAN, false);
+                eyes.grantedByakugan = false;
+                eyes.save(player);
+            }
+            if (level >= 1) {
+                if (!isDone(player, ADV_SHARINGAN)) {
+                    setAdvancement(player, ADV_SHARINGAN, true);
+                    eyes.grantedSharingan = true;
+                    eyes.save(player);
+                }
+            } else if (eyes.grantedSharingan) {
+                setAdvancement(player, ADV_SHARINGAN, false);
+                eyes.grantedSharingan = false;
+                eyes.save(player);
+            }
             if (level >= 2) {
                 if (!isDone(player, ADV_MANGEKYO)) {
                     setAdvancement(player, ADV_MANGEKYO, true);
