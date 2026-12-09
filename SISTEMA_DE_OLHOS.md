@@ -1,6 +1,6 @@
-# Sistema de extração e transplante de olhos (Dojutsus)
+# Extração de Olhos — sistema de extração e transplante de olhos (Dojutsus)
 
-Integrado ao addon Edo Tensei (`com.edotensei.eyes`, versão 1.2.0). Requer o Narutoto 0.4.x (Forge 1.20.1).
+Integrado ao addon Edo Tensei (`com.edotensei.eyes`, versão 1.3.0). Requer o Narutoto 0.4.x (Forge 1.20.1). O addon **Mangekyou (2.8.0)** é opcional: com ele instalado, os olhos extraídos concedem as habilidades dele (seção abaixo).
 
 ## Como usar
 | Ação | Como |
@@ -42,6 +42,28 @@ Para adicionar um clã/Dojutsu: uma linha em `EyeSources`, um valor em `EyeType`
 * **Poderes**: o Narutoto continua executando os poderes originais. O addon (via reflexão em `NarutotoModVariables.PlayerVariables`, `NarutoBridge`) concede/retira as conquistas `learn_byakugan`, `learn_sharingan`, `learn_mangekyo_sasuke`, `learn_eternal_sasuke` conforme os olhos instalados e desliga `if_byakugan` / `if_sharigan` quando não há olho que os suporte. Byakugan e Sharingan podem ficar ativos ao mesmo tempo, um em cada olho.
 * **Compatibilidade**: o transplante original (itens `*_eyeball`, flags `*_transplant`) é absorvido: o olho vira um olho de verdade no primeiro lado livre. Jogadores já Uchiha/Hyuga recebem olhos equivalentes na primeira vez.
 * **Renderização** (`client/EyeLayer`): mesma geometria e mesmas texturas do Narutoto, mas desenhando cada METADADE da textura separadamente. As camadas `ByakuganRenderProcedure`, `SharinganRenderProcedure`, `MangekyoRenderProcedure` e `EternalRenderProcedure` do Narutoto são trocadas por esta (as demais, como Rinnegan e Sage, ficam intactas). Olho removido usa `textures/entity/eye_socket.png`.
+
+## Compatibilidade com o addon Mangekyou (narutoto_mangekyou 2.8.0) — opcional
+Sem o Mangekyou instalado nada disso faz nada (tudo é por reflexão, sem dependência de compilação).
+
+**Olhos extraídos = implantes do Mangekyou (habilidades).** Instalar um olho `mangekyo_eye` cujo dono é **Itachi, Shisui, Madara ou Sasuke** concede, no mesmo instante, o implante correspondente do Mangekyou e todas as habilidades dele (barra do Narutoto / teclas do Mangekyou):
+| Olho (dono) | Habilidades concedidas |
+|---|---|
+| Itachi | Novo Amaterasu, Tsukuyomi, Yata no Kagami, Yasaka no Magatama (joia), Izanagi e Izanami (um por olho) |
+| Shisui | Novo Amaterasu, Kotoamatsukami, Tsukumo, Lança-broca, Izanagi e Izanami |
+| Madara | Rewind, Time Stop, Yasaka no Magatama, Clones de Susanoo, Izanagi e Izanami |
+| Sasuke | Novo Amaterasu (+ Susanoo original do Narutoto) |
+* O Mangekyou Eterno (feito com os dois olhos do Itachi) mantém o implante do Itachi.
+* Retirar o olho (**P** / **SHIFT + P**) retira só o implante que **este addon** concedeu, e só se não sobrou outro olho do mesmo dono. Implantes obtidos pelos itens do próprio Mangekyou (ou pelo sorteio dele) nunca são tocados.
+* **Cegueira do Izanagi/Izanami:** instalar o olho extraído do **mesmo personagem** que causou a cegueira devolve a visão (mesma regra dos itens do Mangekyou). Enquanto cego, o Mangekyou não aceita implantes novos.
+* Para usar as habilidades continua valendo a regra do Mangekyou: a forma Mangekyou precisa estar ativa (tecla de upgrade do Narutoto).
+
+**Renderização.** A camada do Mangekyou (que desenhava os dois olhos de uma vez) é substituída pela camada por olho deste addon, usando as mesmas texturas do Mangekyou (comum, Eterna e "cega"). Assim, um olho Mangekyou do Itachi + um olho comum aparece como metade Mangekyou e metade normal.
+
+**Edo Tensei.**
+* Madara e Shisui revividos (ou selvagens) ganham habilidades do Mangekyou quando o addon está instalado: **Madara** — *Rewind* (volta ao lugar e à vida de ~5 s atrás quando está quase morrendo) e *Time Stop* (congela o alvo por 3 s); **Shisui** — *Novo Amaterasu* (fogo preto que segue o alvo por 10 s).
+* O addon Mangekyou 2.8.0 já larga o olho do Itachi/Sasuke sozinho; por isso o drop extra do Itachi que existia aqui foi **removido** (dropava em dobro).
+* Ninjas **revividos** (e os sacrificados no ritual) **não largam** olhos do Mangekyou, e o corpo de um ninja que estava revivido **não permite extrair olhos** (não dá para multiplicar Dojutsus revivendo o Itachi).
 
 ## Compilação
 `.github/workflows/build.yml` — roda em push para `main`/`master`, em pull request e manualmente (*Actions → Build mod → Run workflow*). Usa Java 17, Gradle 8.8 (`gradle/actions/setup-gradle`) e publica `build/libs/*.jar` como artefato `edotensei-addon`.

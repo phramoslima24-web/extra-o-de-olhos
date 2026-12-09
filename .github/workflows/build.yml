@@ -32,6 +32,6 @@ jobs:
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
-          name: edotensei-addon
+          name: extracao-de-olhos
           path: build/libs/*.jar
           if-no-files-found: error

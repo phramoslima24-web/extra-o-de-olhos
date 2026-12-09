@@ -1,5 +1,5 @@
 {
-  "itemGroup.edotensei": "Edo Tensei",
+  "itemGroup.edotensei": "Extração de Olhos",
   "block.edotensei.edo_tensei_scroll": "Edo Tensei Scroll",
   "item.edotensei.edo_tensei_scroll": "Edo Tensei Scroll",
   "item.edotensei.syringe": "Syringe",
@@ -80,7 +80,7 @@
   "screen.edotensei.replace": "Replace",
   "screen.edotensei.holding": "Holding: %s",
   "key.edotensei.remove_eye": "Remove eye (SHIFT = right)",
-  "key.categories.edotensei": "Edo Tensei",
+  "key.categories.edotensei": "Extração de Olhos",
   "message.edotensei.eye_extracted": "You extracted: %s",
   "message.edotensei.eye_corpse_none": "This body has no Dojutsu.",
   "message.edotensei.eye_corpse_done": "This body's eyes were already extracted.",

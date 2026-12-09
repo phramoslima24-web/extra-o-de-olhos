@@ -67,6 +67,8 @@ public final class EyeClientEvents {
             REPLACED.add("net.mcreator.narutoto.client.MangekyoRenderProcedure");
             REPLACED.add("net.mcreator.narutoto.client.EternalRenderProcedure");
             REPLACED.add("net.mcreator.narutoto.client.RinneganRenderProcedure");
+            // Addon Mangekyou: a camada dele desenha os DOIS olhos de uma vez; a nossa desenha cada olho (e usa as texturas dele)
+            REPLACED.add("com.narutotoaddon.mangekyou.EyeLayer");
         }
 
         @SubscribeEvent

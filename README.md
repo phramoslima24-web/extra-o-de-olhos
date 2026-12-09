@@ -1,4 +1,6 @@
-# Narutoto - Edo Tensei Addon (Forge 1.20.1)
+# Extração de Olhos (Forge 1.20.1)
+
+Antes "Narutoto - Edo Tensei Addon". O id do mod continua `edotensei`, então mundos e jogadores existentes não são afetados. O sistema de extração de olhos está em `SISTEMA_DE_OLHOS.md`.
 
 Addon para o mod **Narutoto 0.4.1** (Forge 1.20.1). Nao precisa do jar do Narutoto para compilar:
 ele so e necessario para **rodar** (dependencia obrigatoria no `mods.toml`).
@@ -40,6 +42,13 @@ Clique direito num Hokage vivo: ele fala e mostra no chat botoes clicaveis `[ Ap
 Os drops so acontecem com Hokages que nasceram no mundo; os revividos pelo Edo Tensei nao largam item (evita farm infinito).
 Aprender = conceder o advancement do Narutoto (`nature_wood`, `learn_hiraishin`, `nature_water`, `nature_lightning`). Para equipar o Hiraishin, abra a tela de jutsus do Narutoto como de costume.
 O comando usado pelos botoes e `/edotensei_aprender <mokuton|hiraishin|suiton|raiton>`.
+
+## Compatibilidade com o addon Mangekyou 2.8.0 (opcional)
+- Olhos Mangekyou extraidos (Itachi, Shisui, Madara, Sasuke) concedem os **implantes e habilidades** do Mangekyou ao serem instalados; retirar o olho retira o implante que o addon concedeu.
+- Instalar o olho do mesmo personagem que causou a cegueira (Izanagi/Izanami) devolve a visao.
+- **Madara** revivido: Rewind e Time Stop. **Shisui** revivido: Novo Amaterasu. Revividos nao largam olhos do Mangekyou e o corpo deles nao permite extracao.
+- O drop extra do Itachi foi removido (o Mangekyou 2.8.0 ja larga o olho dele).
+Detalhes em `SISTEMA_DE_OLHOS.md`.
 
 ## Observacoes
 - Os Hokages usam o modelo humanoide padrao do Minecraft e skins dos Hokages em `assets/edotensei/textures/entity/` (hashirama, tobirama, hiruzen).

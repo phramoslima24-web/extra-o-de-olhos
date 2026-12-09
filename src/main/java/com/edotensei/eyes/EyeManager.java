@@ -41,6 +41,8 @@ public final class EyeManager {
 
     public static final int REMOVE_TICKS = 60;
     public static final String CORPSE_MASK_TAG = "edotensei_eyes_extracted";
+    /** Marca o corpo de um ninja que estava revivido pelo Edo Tensei: nao permite extrair olhos (evita duplicacao). */
+    public static final String REVIVED_CORPSE_TAG = "edotensei_revived_corpse";
 
     private static final Map<UUID, Removal> REMOVALS = new HashMap<>();
 
@@ -87,6 +89,11 @@ public final class EyeManager {
         String entityId;
         int mask;
         if (corpse instanceof CorpseEntity c) {
+            // Corpo de um ninja revivido pelo Edo Tensei nao tem olhos para extrair (mesma regra dos Hokages invocados)
+            if (c.getPersistentData().getBoolean(REVIVED_CORPSE_TAG)) {
+                player.displayClientMessage(Component.translatable("message.edotensei.eye_corpse_none"), true);
+                return true;
+            }
             entityId = c.getEntityTypeId();
             mask = c.getExtractedEyes();
         } else if (corpse instanceof HokageEntity h && h.isDeadOrDying()) {
@@ -238,6 +245,7 @@ public final class EyeManager {
         eyes.save(player);
         if (current.type != EyeType.REMOVED) giveOrDrop(player, EyeItems.create(current));
         tryAwakenEternal(player, eyes);
+        MangekyouBridge.onInstalled(player, eyes, incoming); // Mangekyou: o olho do mesmo personagem devolve a visao
         enforce(player, eyes, true, false);
         syncToSelfAndTrackers(player, eyes);
         player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0F, 1.2F);
@@ -579,6 +587,9 @@ public final class EyeManager {
                 eyes.save(player);
             }
         }
+
+        // Addon Mangekyou (opcional): os olhos Mangekyou concedem os implantes e as habilidades dele
+        MangekyouBridge.sync(player, eyes);
     }
 
     /**

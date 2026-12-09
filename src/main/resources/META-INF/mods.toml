@@ -4,10 +4,10 @@ license="MIT"
 
 [[mods]]
 modId="edotensei"
-version="1.2.0"
-displayName="Narutoto - Edo Tensei Addon"
+version="1.3.0"
+displayName="Extração de Olhos"
 description='''
-Addon para o Narutoto: jutsus proibidos (Shiki Fujin e Edo Tensei), Hokages 1, 2 e 3, Madara e Shisui, seringa, sangue, papel e pergaminho do Edo Tensei, e o sistema de extração/transplante de olhos (Dojutsus).
+Extração de Olhos - addon para o Narutoto: extração/transplante de olhos (Dojutsus), compatível com o addon Mangekyou (os olhos extraídos concedem as habilidades dele), mais jutsus proibidos (Shiki Fujin e Edo Tensei), Hokages 1, 2 e 3, Madara e Shisui, seringa, sangue, papel e pergaminho do Edo Tensei.
 '''
 
 [[dependencies.edotensei]]

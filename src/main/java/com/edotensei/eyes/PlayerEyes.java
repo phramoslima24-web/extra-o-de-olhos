@@ -26,6 +26,12 @@ public final class PlayerEyes {
     /** O Sharingan / Byakugan de nascenca (despertar original do Narutoto) ja foi convertido em olhos. */
     public boolean nativeSharingan;
     public boolean nativeByakugan;
+    /**
+     * Implantes do addon Mangekyou (ids separados por virgula: itachi, shisui, madara, sasuke) concedidos por ESTE
+     * addon a partir dos olhos instalados. So estes podem ser retirados por ele; implantes obtidos pelos itens do
+     * Mangekyou nunca sao tocados.
+     */
+    public String grantedImplants = "";
 
     public Eye get(EyeSide side) {
         return side == EyeSide.LEFT ? left : right;
@@ -64,6 +70,7 @@ public final class PlayerEyes {
         c.grantedRinnegan = grantedRinnegan;
         c.nativeSharingan = nativeSharingan;
         c.nativeByakugan = nativeByakugan;
+        c.grantedImplants = grantedImplants;
         return c;
     }
 
@@ -79,6 +86,7 @@ public final class PlayerEyes {
         tag.putBoolean("GrantedR", grantedRinnegan);
         tag.putBoolean("NativeS", nativeSharingan);
         tag.putBoolean("NativeB", nativeByakugan);
+        tag.putString("GrantedImplants", grantedImplants);
         return tag;
     }
 
@@ -95,6 +103,7 @@ public final class PlayerEyes {
         eyes.grantedRinnegan = tag.getBoolean("GrantedR");
         eyes.nativeSharingan = tag.getBoolean("NativeS");
         eyes.nativeByakugan = tag.getBoolean("NativeB");
+        eyes.grantedImplants = tag.getString("GrantedImplants");
         return eyes;
     }
 

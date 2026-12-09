@@ -1,6 +1,7 @@
 package com.edotensei.entity;
 
 import com.edotensei.EdoTargets;
+import com.edotensei.eyes.MangekyouBridge;
 import com.edotensei.jutsu.HokageTeachings;
 import java.util.EnumSet;
 import java.util.UUID;
@@ -19,6 +20,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
@@ -115,6 +117,16 @@ public class HokageEntity extends PathfinderMob {
     private int shunshinCd;
     private int genjutsuCd;
 
+    // Habilidades do addon Mangekyou (so entram em acao se o addon estiver instalado)
+    private int timeStopCd;
+    private int rewindCd;
+    private int amaterasuCd;
+    private int amaterasuTicks;
+    @Nullable
+    private UUID amaterasuTarget;
+    /** Madara: posicao e vida dos ultimos 5 segundos (uma amostra a cada 10 ticks), para o Rewind. */
+    private final java.util.ArrayDeque<double[]> history = new java.util.ArrayDeque<>();
+
     public HokageEntity(EntityType<? extends HokageEntity> type, Level level, Kind kind) {
         super(type, level);
         this.kind = kind;
@@ -200,8 +212,12 @@ public class HokageEntity extends PathfinderMob {
         if (susanooCd > 0) susanooCd--;
         if (shunshinCd > 0) shunshinCd--;
         if (genjutsuCd > 0) genjutsuCd--;
+        if (timeStopCd > 0) timeStopCd--;
+        if (rewindCd > 0) rewindCd--;
+        if (amaterasuCd > 0) amaterasuCd--;
 
         hokagePassiveTick();
+        mangekyouPassiveTick();
 
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || !canHarm(target)) return;
@@ -325,6 +341,9 @@ public class HokageEntity extends PathfinderMob {
         ServerLevel server = (ServerLevel) level();
         double d2 = distanceToSqr(target);
 
+        // Addon Mangekyou: Rewind e Time Stop do Mangekyou do Madara
+        if (MangekyouBridge.isLoaded() && madaraMangekyouTick(server, target, d2)) return;
+
         // Susanoo: abaixo de 50% de vida ganha resistencia forte por 10 segundos
         if (susanooCd <= 0 && getHealth() < getMaxHealth() * 0.5F) {
             addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 2));
@@ -365,6 +384,9 @@ public class HokageEntity extends PathfinderMob {
         ServerLevel server = (ServerLevel) level();
         double d2 = distanceToSqr(target);
 
+        // Addon Mangekyou: Novo Amaterasu do Mangekyou do Shisui
+        if (MangekyouBridge.isLoaded()) shisuiAmaterasu(server, target, d2);
+
         // Shunshin: some e reaparece atras do alvo, ja atacando
         if (shunshinCd <= 0 && d2 > 25.0D && d2 < 900.0D) {
             Vec3 back = target.getLookAngle().multiply(1.0D, 0.0D, 1.0D).normalize().scale(-1.6D);
@@ -395,6 +417,79 @@ public class HokageEntity extends PathfinderMob {
             server.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getEyeY(), target.getZ(), 40, 0.4D, 0.4D, 0.4D, 0.8D);
             playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 0.8F);
         }
+    }
+
+    // ------------------------------------------------- habilidades do addon Mangekyou
+
+    /** Anda a cada tick (com ou sem alvo): grava o historico do Madara e mantem o Amaterasu do Shisui queimando. */
+    private void mangekyouPassiveTick() {
+        if (!MangekyouBridge.isLoaded()) return;
+        if (kind == Kind.MADARA && isAlive() && tickCount % 10 == 0) {
+            history.addLast(new double[] {getX(), getY(), getZ(), getHealth()});
+            while (history.size() > 10) history.removeFirst();
+        }
+        if (kind == Kind.SHISUI && amaterasuTicks > 0) {
+            amaterasuTicks--;
+            if (amaterasuTicks % 10 == 0) amaterasuPulse();
+            if (amaterasuTicks <= 0) amaterasuTarget = null;
+        }
+    }
+
+    /**
+     * Madara (Mangekyou): REWIND volta ao lugar e a vida de ate 5 segundos atras quando esta quase morrendo; TIME STOP
+     * congela o alvo por 3 segundos. true = usou uma habilidade neste tick.
+     */
+    private boolean madaraMangekyouTick(ServerLevel server, LivingEntity target, double d2) {
+        if (rewindCd <= 0 && getHealth() < getMaxHealth() * 0.35F && !history.isEmpty()) {
+            double[] past = history.peekFirst();
+            if (past != null && past[3] > getHealth() + 20.0D) {
+                rewindCd = 600;
+                server.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.0D, getZ(), 40, 0.4D, 0.8D, 0.4D, 0.2D);
+                moveTo(past[0], past[1], past[2], getYRot(), getXRot());
+                getNavigation().stop();
+                setHealth((float) Math.min(getMaxHealth(), past[3]));
+                history.clear();
+                server.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.0D, getZ(), 40, 0.4D, 0.8D, 0.4D, 0.2D);
+                playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 0.5F);
+                return true;
+            }
+        }
+        if (timeStopCd <= 0 && d2 < 256.0D && hasLineOfSight(target)) {
+            timeStopCd = 400;
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9));
+            target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 60, 3));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 3));
+            server.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + 1.0D, target.getZ(), 30, 0.4D, 0.8D, 0.4D, 0.02D);
+            playSound(SoundEvents.BEACON_DEACTIVATE, 1.2F, 0.5F);
+            return true;
+        }
+        return false;
+    }
+
+    /** Shisui (Mangekyou): Novo Amaterasu - fogo preto que segue o alvo por 10 segundos. */
+    private void shisuiAmaterasu(ServerLevel server, LivingEntity target, double d2) {
+        if (amaterasuCd > 0 || amaterasuTicks > 0 || d2 > 1024.0D || !hasLineOfSight(target)) return;
+        amaterasuCd = 260;
+        amaterasuTicks = 200;
+        amaterasuTarget = target.getUUID();
+        target.setSecondsOnFire(10);
+        MangekyouBridge.placeBlackFire(server, target.blockPosition(), 1);
+        server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + 1.0D, target.getZ(), 30, 0.4D, 0.6D, 0.4D, 0.02D);
+        playSound(SoundEvents.FIRECHARGE_USE, 1.0F, 0.5F);
+    }
+
+    private void amaterasuPulse() {
+        if (!(level() instanceof ServerLevel server) || amaterasuTarget == null) return;
+        Entity found = server.getEntity(amaterasuTarget);
+        if (!(found instanceof LivingEntity victim) || !victim.isAlive() || !canHarm(victim)) {
+            amaterasuTicks = 0;
+            amaterasuTarget = null;
+            return;
+        }
+        victim.setSecondsOnFire(3);
+        MangekyouBridge.placeBlackFire(server, victim.blockPosition(), 0);
+        victim.hurt(damageSources().magic(), 1.0F);
+        server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, victim.getX(), victim.getY() + victim.getBbHeight() / 2.0D, victim.getZ(), 6, 0.3D, 0.4D, 0.3D, 0.01D);
     }
 
     /** Larga o item do Kind (ex.: Mangekyou) ao morrer, mas so se NAO foi invocado pelo Edo Tensei. */

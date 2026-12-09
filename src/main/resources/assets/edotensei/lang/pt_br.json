@@ -1,5 +1,5 @@
 {
-  "itemGroup.edotensei": "Edo Tensei",
+  "itemGroup.edotensei": "Extração de Olhos",
   "block.edotensei.edo_tensei_scroll": "Pergaminho do Edo Tensei",
   "item.edotensei.edo_tensei_scroll": "Pergaminho do Edo Tensei",
   "item.edotensei.syringe": "Seringa",
@@ -80,7 +80,7 @@
   "screen.edotensei.replace": "Substituir",
   "screen.edotensei.holding": "Segurando: %s",
   "key.edotensei.remove_eye": "Retirar olho (SHIFT = direito)",
-  "key.categories.edotensei": "Edo Tensei",
+  "key.categories.edotensei": "Extração de Olhos",
   "message.edotensei.eye_extracted": "Você extraiu: %s",
   "message.edotensei.eye_corpse_none": "Este corpo não possui Dojutsu.",
   "message.edotensei.eye_corpse_done": "Os olhos deste corpo já foram extraídos.",

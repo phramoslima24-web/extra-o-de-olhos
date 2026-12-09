@@ -152,24 +152,30 @@ public final class ForgeEvents {
         CorpseEntity corpse = ModRegistry.CORPSE.get().create(entity.level());
         if (corpse == null) return;
         corpse.setup(key.toString(), entity.getYRot());
+        // Revivido pelo Edo Tensei: o corpo nao permite extrair olhos (nao da para multiplicar Dojutsus)
+        if (EdoTargets.ownerOf(entity) != null) corpse.getPersistentData().putBoolean(EyeManager.REVIVED_CORPSE_TAG, true);
         corpse.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), 0.0F);
         entity.level().addFreshEntity(corpse);
     }
 
-    private static final ResourceLocation ITACHI_ID = new ResourceLocation("narutoto", "itachi_npc");
-    private static final String ITACHI_EXTRA_DROP = "narutoto_mangekyou:mangekyou_itachi";
+    private static final String MANGEKYOU_NAMESPACE = "narutoto_mangekyou";
 
-    /** Itachi do Narutoto: mantem o drop original e ainda larga o Mangekyou dele (se o addon do Mangekyou estiver instalado). */
-    @SubscribeEvent
+    /**
+     * Addon Mangekyou 2.8+: ele mesmo larga o Mangekyou do Itachi/Sasuke (EyeDrops), por isso o drop extra do Itachi
+     * que existia aqui foi removido (senao o olho dropava em dobro). Em compensacao, ninjas REVIVIDOS pelo Edo Tensei
+     * (e os sacrificados no ritual) nunca largam os olhos do Mangekyou: evita farmar implantes revivendo o Itachi.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide) return;
-        if (!ITACHI_ID.equals(ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()))) return;
-        if (EdoTargets.ownerOf(entity) != null) return;                          // Itachi revivido nao larga o olho
-        if (entity.getPersistentData().getBoolean(EdoTargets.NO_CORPSE_TAG)) return; // sacrificado no ritual tambem nao
-        ItemStack eye = EdoTargets.optionalItem(ITACHI_EXTRA_DROP);
-        if (eye.isEmpty()) return;
-        event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY() + 0.5D, entity.getZ(), eye));
+        boolean revived = EdoTargets.ownerOf(entity) != null;
+        boolean sacrificed = entity.getPersistentData().getBoolean(EdoTargets.NO_CORPSE_TAG);
+        if (!revived && !sacrificed) return;
+        event.getDrops().removeIf(drop -> {
+            ResourceLocation id = ForgeRegistries.ITEMS.getKey(drop.getItem().getItem());
+            return id != null && MANGEKYOU_NAMESPACE.equals(id.getNamespace());
+        });
     }
 
     /** Mobs invocados (qualquer um do Narutoto): seguem e protegem o invocador. */
