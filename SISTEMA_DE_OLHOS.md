@@ -1,0 +1,37 @@
+# Sistema de extração e transplante de olhos (Dojutsus)
+
+Integrado ao addon Edo Tensei (`com.edotensei.eyes`, versão 1.2.0). Requer o Narutoto 0.4.x (Forge 1.20.1).
+
+## Como usar
+| Ação | Como |
+|---|---|
+| Extrair olho de um cadáver | **SHIFT + botão direito** no corpo (sem a seringa na mão). Cada clique extrai UM olho; o corpo guarda quais já foram extraídos. |
+| Coletar sangue | Igual a antes: seringa vazia no corpo (não foi alterado). |
+| Retirar o olho esquerdo | **P** (procedimento de ~3 s, metade esquerda da tela escurece) |
+| Retirar o olho direito | **SHIFT + P** (metade direita da tela escurece) |
+| Instalar / substituir | Botão direito com o item de olho na mão → interface com os dois olhos → *Instalar* ou *Substituir* |
+| Administração / testes | `/olhos status [jogador]` e `/olhos definir <jogador> <esquerdo\|direito> <normal\|removido\|byakugan\|sharingan\|mangekyo\|eternal> [dono]` (permissão 2) |
+
+A tecla P pode ser alterada em *Controles → Edo Tensei*.
+
+## Itens
+`human_eye`, `byakugan_eye`, `sharingan_eye`, `mangekyo_eye` (NBT `Owner`), `eternal_eye`.
+Um olho substituído ou retirado volta ao inventário como item (nada é perdido). Olho humano comum também vira item e, instalado, restaura a visão.
+
+## De onde vêm os olhos (`EyeSources`)
+Uchiha NPC 1/2/3 → Sharingan; Itachi, Sasuke → Mangekyou; Kakashi → Sharingan (só olho esquerdo); Hyuga NPC, Neji → Byakugan;
+Madara e Shisui (Edo Tensei, quando mortos e não convocados) → Mangekyou. Qualquer corpo fora da tabela não permite extração.
+Para adicionar um clã/Dojutsu: uma linha em `EyeSources`, um valor em `EyeType`, um item em `ModRegistry` e a textura em `client/EyeLayer`.
+
+## Arquitetura
+* **Cadáveres**: reaproveita o `CorpseEntity` (campo novo `extractedEyes`, salvo em NBT) e o `HokageEntity` morto (NBT persistente). A interação fica em `ForgeEvents.onEntityInteract` (ramo SHIFT, depois do ramo da seringa).
+* **Dados**: `PlayerEyes` nos dados persistentes do jogador (`edotensei_eyes`): tipo/dono do olho esquerdo e direito. Copiado em `PlayerEvent.Clone` (sobrevive à morte), salvo com o jogador (sobrevive a sair/entrar e reiniciar o servidor).
+* **Servidor autoritativo** (`EyeManager`): extração, retirada, instalação e substituição são validadas no servidor (alcance, estado do olho, item na mão, máscara do cadáver). O item é consumido antes de devolver o olho antigo.
+* **Rede** (`ModNetwork`, protocolo "2"): `EyesSyncPacket` (servidor→cliente, para o dono e quem o vê), `EyeProcedurePacket` (efeito de tela), `RemoveEyePacket` e `InstallEyePacket` (cliente→servidor).
+* **Poderes**: o Narutoto continua executando os poderes originais. O addon (via reflexão em `NarutotoModVariables.PlayerVariables`, `NarutoBridge`) concede/retira as conquistas `learn_byakugan`, `learn_sharingan`, `learn_mangekyo_sasuke`, `learn_eternal_sasuke` conforme os olhos instalados e desliga `if_byakugan` / `if_sharigan` quando não há olho que os suporte. Byakugan e Sharingan podem ficar ativos ao mesmo tempo, um em cada olho.
+* **Compatibilidade**: o transplante original (itens `*_eyeball`, flags `*_transplant`) é absorvido: o olho vira um olho de verdade no primeiro lado livre. Jogadores já Uchiha/Hyuga recebem olhos equivalentes na primeira vez.
+* **Renderização** (`client/EyeLayer`): mesma geometria e mesmas texturas do Narutoto, mas desenhando cada METADADE da textura separadamente. As camadas `ByakuganRenderProcedure`, `SharinganRenderProcedure`, `MangekyoRenderProcedure` e `EternalRenderProcedure` do Narutoto são trocadas por esta (as demais, como Rinnegan e Sage, ficam intactas). Olho removido usa `textures/entity/eye_socket.png`.
+
+## Compilação
+`.github/workflows/build.yml` — roda em push para `main`/`master`, em pull request e manualmente (*Actions → Build mod → Run workflow*). Usa Java 17, Gradle 8.8 (`gradle/actions/setup-gradle`) e publica `build/libs/*.jar` como artefato `edotensei-addon`.
+O projeto original não tem `gradlew`; por isso o workflow chama `gradle build` (igual ao workflow que já existia).

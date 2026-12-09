@@ -1,0 +1,37 @@
+name: Build mod
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.8
+
+      # O projeto nao inclui o Gradle Wrapper (gradlew); o setup-gradle acima instala o Gradle 8.8.
+      # Se voce adicionar o gradlew ao repositorio, pode trocar "gradle" por "./gradlew".
+      - name: Build
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: edotensei-addon
+          path: build/libs/*.jar
+          if-no-files-found: error
