@@ -88,5 +88,8 @@
   "message.edotensei.eye_already_removed": "%s já foi removido.",
   "message.edotensei.eye_busy": "Você já está realizando um procedimento nos olhos.",
   "message.edotensei.eye_same": "%s já possui este olho.",
-  "message.edotensei.eye_installed": "%s instalado: %s."
+  "message.edotensei.eye_installed": "%s instalado: %s.",
+  "message.edotensei.eternal_blocked": "§cO Mangekyou Eterno não desperta mais por esse caminho. Instale os olhos Mangekyou do Itachi (extraídos do corpo dele) nos DOIS olhos.",
+  "message.edotensei.eternal_needs_sasuke": "§7Os olhos do Itachi estão instalados, mas falta ter possuído o Mangekyou do Sasuke para despertar o Eterno.",
+  "message.edotensei.eternal_awakened": "§5Seus olhos despertaram o Mangekyou Eterno!"
 }

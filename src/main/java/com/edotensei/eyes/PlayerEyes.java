@@ -14,6 +14,10 @@ public final class PlayerEyes {
     public Eye right = Eye.NORMAL;
     /** false ate o addon ler o estado ja existente do Narutoto (Sharingan/Byakugan de cla). */
     public boolean initialized;
+    /** O jogador ja teve o Mangekyou do Sasuke (condicao para despertar o Eterno com os olhos do Itachi). */
+    public boolean sasukePath;
+    /** A conquista learn_mangekyo_sasuke foi concedida por ESTE addon (so entao ela pode ser revogada por ele). */
+    public boolean grantedMangekyo;
 
     public Eye get(EyeSide side) {
         return side == EyeSide.LEFT ? left : right;
@@ -45,6 +49,8 @@ public final class PlayerEyes {
         c.left = left;
         c.right = right;
         c.initialized = initialized;
+        c.sasukePath = sasukePath;
+        c.grantedMangekyo = grantedMangekyo;
         return c;
     }
 
@@ -53,6 +59,8 @@ public final class PlayerEyes {
         tag.put("Left", left.toTag());
         tag.put("Right", right.toTag());
         tag.putBoolean("Init", initialized);
+        tag.putBoolean("SasukePath", sasukePath);
+        tag.putBoolean("GrantedM", grantedMangekyo);
         return tag;
     }
 
@@ -62,6 +70,8 @@ public final class PlayerEyes {
         eyes.left = Eye.fromTag(tag.getCompound("Left"));
         eyes.right = Eye.fromTag(tag.getCompound("Right"));
         eyes.initialized = tag.getBoolean("Init");
+        eyes.sasukePath = tag.getBoolean("SasukePath");
+        eyes.grantedMangekyo = tag.getBoolean("GrantedM");
         return eyes;
     }
 

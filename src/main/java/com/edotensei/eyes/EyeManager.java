@@ -235,6 +235,7 @@ public final class EyeManager {
         eyes.set(side, incoming);
         eyes.save(player);
         if (current.type != EyeType.REMOVED) giveOrDrop(player, EyeItems.create(current));
+        tryAwakenEternal(player, eyes);
         enforce(player, eyes, true, false);
         syncToSelfAndTrackers(player, eyes);
         player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0F, 1.2F);
@@ -306,6 +307,8 @@ public final class EyeManager {
             eyes.left = byakugan;
             eyes.right = tB ? Eye.NORMAL : byakugan;
         }
+        // Quem ja tem o Mangekyou do Sasuke pelo Narutoto original ja percorreu o "caminho do Sasuke"
+        if (isDone(player, ADV_MANGEKYO) && "sasuke".equals(owner)) eyes.sasukePath = true;
         eyes.initialized = true;
         eyes.save(player);
         syncToSelfAndTrackers(player, eyes);
@@ -361,20 +364,44 @@ public final class EyeManager {
 
         boolean eyesChanged = adoptOriginalTransplants(player, eyes, vars);
         boolean varsChanged = eyesChanged;
+        String ownerVar = NarutoBridge.getString(vars, "mangekyo_owner").toLowerCase();
 
-        // Evolucao: o Narutoto evolui a forma (Sharingan -> Mangekyou -> Eterno) de forma global.
-        // Quando a forma ativa passa do nivel dos olhos, os olhos de MAIOR nivel evoluem junto
-        // (olhos enxertados de nivel menor continuam como estao).
+        // (1) Mecanica ORIGINAL do Narutoto preservada: quem desbloqueou o Mangekyou pelo proprio Narutoto
+        //     (conquista que NAO foi concedida por este addon) tem os olhos Sharingan elevados a Mangekyou.
+        if (isDone(player, ADV_MANGEKYO) && !eyes.grantedMangekyo) {
+            for (EyeSide side : EyeSide.values()) {
+                Eye eye = eyes.get(side);
+                if (eye.type.family == EyeType.Family.SHARINGAN && eye.type.level < 2) {
+                    eyes.set(side, new Eye(EyeType.MANGEKYO, ownerVar));
+                    eyesChanged = true;
+                }
+            }
+            if (!eyes.sasukePath && "sasuke".equals(ownerVar)) {
+                eyes.sasukePath = true;
+                eyesChanged = true;
+            }
+        }
+
+        // (2) Evolucao pela tecla de upgrade do Narutoto (Sharingan -> Mangekyou). O Eterno NUNCA vem da forma
+        //     ativa: so existe com olhos Eternos (despertados com os olhos do Itachi do mod).
         int form = (int) NarutoBridge.getDouble(vars, "if_sharigan", 0);
         int maxLevel = eyes.sharinganLevel();
-        if (allowPromotion && maxLevel > 0 && form > maxLevel && form <= 3) {
+        int target = Math.min(form, 2);
+        if (allowPromotion && maxLevel > 0 && target > maxLevel) {
             for (EyeSide side : EyeSide.values()) {
                 Eye eye = eyes.get(side);
                 if (eye.type.family == EyeType.Family.SHARINGAN && eye.type.level == maxLevel) {
-                    String owner = eye.owner.isEmpty() ? NarutoBridge.getString(vars, "mangekyo_owner").toLowerCase() : eye.owner;
-                    eyes.set(side, new Eye(EyeType.sharinganOfLevel(form), owner));
+                    eyes.set(side, new Eye(EyeType.sharinganOfLevel(target), eye.owner.isEmpty() ? ownerVar : eye.owner));
                     eyesChanged = true;
                 }
+            }
+        }
+        // Caminho do Sasuke: qualquer olho Mangekyou/Eterno que pertenceu ao Sasuke
+        for (EyeSide side : EyeSide.values()) {
+            Eye eye = eyes.get(side);
+            if (eye.type.level >= 2 && eye.type.family == EyeType.Family.SHARINGAN && "sasuke".equals(eye.owner) && !eyes.sasukePath) {
+                eyes.sasukePath = true;
+                eyesChanged = true;
             }
         }
         if (eyesChanged) {
@@ -387,7 +414,7 @@ public final class EyeManager {
         int level = eyes.sharinganLevel();
         boolean forced = false;
 
-        // O sistema de transplante original (um olho so) e substituido por este: manter as flags desligadas
+        // O transplante original (um olho so) foi absorvido por este sistema: manter as flags desligadas
         if (NarutoBridge.getBoolean(vars, "sharingan_transplant")) {
             NarutoBridge.setBoolean(vars, "sharingan_transplant", false);
             varsChanged = true;
@@ -410,14 +437,18 @@ public final class EyeManager {
                 varsChanged = true;
             }
         }
+        // "mangekyo_owner" so e alterado para os donos que o Narutoto conhece (sasuke / obito)
         if (level >= 2) {
-            String owner = "";
+            String wanted = "";
             for (EyeSide side : EyeSide.values()) {
                 Eye eye = eyes.get(side);
-                if (eye.type.family == EyeType.Family.SHARINGAN && eye.type.level >= 2 && !eye.owner.isEmpty()) owner = eye.owner;
+                if (eye.type.family == EyeType.Family.SHARINGAN && eye.type.level >= 2) {
+                    if ("sasuke".equals(eye.owner)) wanted = "sasuke";
+                    else if ("obito".equals(eye.owner) && !"sasuke".equals(wanted)) wanted = "obito";
+                }
             }
-            if (!owner.isEmpty() && !owner.equals(NarutoBridge.getString(vars, "mangekyo_owner"))) {
-                NarutoBridge.setString(vars, "mangekyo_owner", owner);
+            if (!wanted.isEmpty() && !wanted.equals(ownerVar)) {
+                NarutoBridge.setString(vars, "mangekyo_owner", wanted);
                 varsChanged = true;
             }
         }
@@ -429,12 +460,56 @@ public final class EyeManager {
             if (!anyActive) player.removeEffect(MobEffects.NIGHT_VISION);
         }
 
+        // (3) O Eterno do Narutoto original (icone / botao do painel) NAO desperta mais o Eterno:
+        //     a conquista e revogada de imediato se nao houver olhos Eternos.
+        if (level < 3 && isDone(player, ADV_ETERNAL)) {
+            setAdvancement(player, ADV_ETERNAL, false);
+            player.displayClientMessage(Component.translatable("message.edotensei.eternal_blocked"), false);
+        }
+
         if (full) {
             setAdvancement(player, ADV_BYAKUGAN, hasByakugan);
             setAdvancement(player, ADV_SHARINGAN, level >= 1);
-            setAdvancement(player, ADV_MANGEKYO, level >= 2);
-            setAdvancement(player, ADV_ETERNAL, level >= 3);
+            if (level >= 2) {
+                if (!isDone(player, ADV_MANGEKYO)) {
+                    setAdvancement(player, ADV_MANGEKYO, true);
+                    eyes.grantedMangekyo = true;
+                    eyes.save(player);
+                }
+            } else if (eyes.grantedMangekyo) {
+                // so revoga o que ESTE addon concedeu; a progressao nativa do Narutoto nunca e tocada
+                setAdvancement(player, ADV_MANGEKYO, false);
+                eyes.grantedMangekyo = false;
+                eyes.save(player);
+            }
+            if (level >= 3) setAdvancement(player, ADV_ETERNAL, true);
         }
+    }
+
+    /**
+     * Despertar do Mangekyou Eterno: quem ja teve o Mangekyou do Sasuke e instala os olhos Mangekyou do ITACHI
+     * (os do mod, extraidos do cadaver) nos DOIS olhos desperta o Eterno. Retorna true se despertou.
+     */
+    private static boolean tryAwakenEternal(ServerPlayer player, PlayerEyes eyes) {
+        if (!isItachiMangekyo(eyes.left) || !isItachiMangekyo(eyes.right)) return false;
+        if (!eyes.sasukePath) {
+            player.displayClientMessage(Component.translatable("message.edotensei.eternal_needs_sasuke"), false);
+            return false;
+        }
+        eyes.left = new Eye(EyeType.ETERNAL, "sasuke");
+        eyes.right = new Eye(EyeType.ETERNAL, "sasuke");
+        eyes.save(player);
+        if (player.level() instanceof ServerLevel level) {
+            level.sendParticles(new DustParticleOptions(new Vector3f(0.55F, 0.0F, 0.7F), 1.4F),
+                    player.getX(), player.getEyeY(), player.getZ(), 40, 0.4D, 0.4D, 0.4D, 0.02D);
+            level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 0.7F);
+        }
+        player.displayClientMessage(Component.translatable("message.edotensei.eternal_awakened"), false);
+        return true;
+    }
+
+    private static boolean isItachiMangekyo(Eye eye) {
+        return eye.type == EyeType.MANGEKYO && "itachi".equals(eye.owner);
     }
 
     public static void forget(ServerPlayer player) {

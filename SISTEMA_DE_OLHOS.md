@@ -23,6 +23,11 @@ Uchiha NPC 1/2/3 → Sharingan; Itachi, Sasuke → Mangekyou; Kakashi → Sharin
 Madara e Shisui (Edo Tensei, quando mortos e não convocados) → Mangekyou. Qualquer corpo fora da tabela não permite extração.
 Para adicionar um clã/Dojutsu: uma linha em `EyeSources`, um valor em `EyeType`, um item em `ModRegistry` e a textura em `client/EyeLayer`.
 
+## Mangekyou Eterno (regra do addon)
+* **Uchiha / quem já usa o Narutoto:** a progressão original continua igual (Sharingan → Mangekyou pela tecla de upgrade, conquistas nativas nunca são revogadas pelo addon).
+* **Eterno:** o caminho original do Narutoto (ícone do Eterno / botão do painel / olho do Itachi do Narutoto) **não desperta mais** o Eterno: a conquista é revogada na hora, com aviso.
+* **Como despertar:** ter possuído o Mangekyou do **Sasuke** (nativo, ou o olho extraído do corpo dele) e instalar os **dois olhos Mangekyou do Itachi** (extraídos do corpo do Itachi do mod) nos DOIS olhos. Os dois olhos viram Eternos, o addon libera `learn_eternal_sasuke` e a tecla de upgrade do Narutoto leva ao Eterno.
+
 ## Arquitetura
 * **Cadáveres**: reaproveita o `CorpseEntity` (campo novo `extractedEyes`, salvo em NBT) e o `HokageEntity` morto (NBT persistente). A interação fica em `ForgeEvents.onEntityInteract` (ramo SHIFT, depois do ramo da seringa).
 * **Dados**: `PlayerEyes` nos dados persistentes do jogador (`edotensei_eyes`): tipo/dono do olho esquerdo e direito. Copiado em `PlayerEvent.Clone` (sobrevive à morte), salvo com o jogador (sobrevive a sair/entrar e reiniciar o servidor).
