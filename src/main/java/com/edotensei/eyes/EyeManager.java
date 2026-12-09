@@ -466,6 +466,11 @@ public final class EyeManager {
                 eyesChanged = true;
             }
         }
+        // Quem ja tem olhos Eternos (despertados antes desta regra, ou por comando) tem o Eterno liberado
+        if (!eyes.eternalUnlocked && eyes.sharinganLevel() == 3) {
+            eyes.eternalUnlocked = true;
+            eyesChanged = true;
+        }
         if (eyesChanged) {
             eyes.save(player);
             syncToSelfAndTrackers(player, eyes);
@@ -532,7 +537,7 @@ public final class EyeManager {
         }
 
         // (3) O Eterno do Narutoto original (icone / botao do painel) NAO desperta mais o Eterno:
-        //     a conquista e revogada de imediato se nao houver olhos Eternos.
+        //     a conquista e revogada de imediato se nao houver olhos Eternos (despertados com dois olhos do mesmo personagem).
         if (level < 3 && isDone(player, ADV_ETERNAL)) {
             setAdvancement(player, ADV_ETERNAL, false);
             player.displayClientMessage(Component.translatable("message.edotensei.eternal_blocked"), false);
@@ -593,24 +598,40 @@ public final class EyeManager {
     }
 
     /**
-     * Despertar do Mangekyou Eterno: quem ja teve o Mangekyou do Sasuke e instala os olhos Mangekyou do ITACHI
-     * (os do mod, extraidos do cadaver) nos DOIS olhos desperta o Eterno. Retorna true se despertou.
+     * Despertar do Mangekyou Eterno (2 etapas):
+     * <ol>
+     *   <li><b>Liberar o Eterno (uma vez):</b> ter possuido o Mangekyou do Sasuke e instalar os DOIS olhos Mangekyou do
+     *       Itachi. Os dois viram Eternos (Itachi) e o Eterno fica liberado para sempre.</li>
+     *   <li><b>Depois de liberado:</b> o par de olhos Mangekyou do MESMO personagem (Itachi, Shisui, Madara ou Sasuke)
+     *       instalado nos dois olhos vira Eterno desse personagem.</li>
+     * </ol>
+     * Retorna true se despertou.
      */
     private static boolean tryAwakenEternal(ServerPlayer player, PlayerEyes eyes) {
-        if (!isItachiMangekyo(eyes.left) || !isItachiMangekyo(eyes.right)) return false;
-        if (!eyes.sasukePath) {
-            player.displayClientMessage(Component.translatable("message.edotensei.eternal_needs_sasuke"), false);
-            return false;
+        if (eyes.left.type != EyeType.MANGEKYO || eyes.right.type != EyeType.MANGEKYO) return false;
+        String owner = eyes.left.owner;
+        if (!MangekyouBridge.isOwner(owner) || !owner.equals(eyes.right.owner)) return false;
+        if (!eyes.eternalUnlocked) {
+            if (!"itachi".equals(owner)) {
+                player.displayClientMessage(Component.translatable("message.edotensei.eternal_locked"), false);
+                return false;
+            }
+            if (!eyes.sasukePath) {
+                player.displayClientMessage(Component.translatable("message.edotensei.eternal_needs_sasuke"), false);
+                return false;
+            }
+            eyes.eternalUnlocked = true; // primeira vez: libera o Eterno para todos os personagens
         }
-        eyes.left = new Eye(EyeType.ETERNAL, "sasuke");
-        eyes.right = new Eye(EyeType.ETERNAL, "sasuke");
+        eyes.left = new Eye(EyeType.ETERNAL, owner);
+        eyes.right = new Eye(EyeType.ETERNAL, owner);
         eyes.save(player);
         if (player.level() instanceof ServerLevel level) {
             level.sendParticles(new DustParticleOptions(new Vector3f(0.55F, 0.0F, 0.7F), 1.4F),
                     player.getX(), player.getEyeY(), player.getZ(), 40, 0.4D, 0.4D, 0.4D, 0.02D);
             level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 0.7F);
         }
-        player.displayClientMessage(Component.translatable("message.edotensei.eternal_awakened"), false);
+        player.displayClientMessage(Component.translatable("message.edotensei.eternal_awakened",
+                Component.translatable("eye_owner.edotensei." + owner)), false);
         return true;
     }
 
@@ -625,10 +646,6 @@ public final class EyeManager {
             }
         }
         return any;
-    }
-
-    private static boolean isItachiMangekyo(Eye eye) {
-        return eye.type == EyeType.MANGEKYO && "itachi".equals(eye.owner);
     }
 
     public static void forget(ServerPlayer player) {

@@ -19,9 +19,11 @@ import net.minecraftforge.fml.ModList;
  * Ponte OPCIONAL (por reflexao, sem dependencia de compilacao) com o addon Mangekyou
  * (mod id "narutoto_mangekyou", pacote com.narutotoaddon.mangekyou).
  *
- * Os olhos Mangekyou extraidos (Itachi, Shisui, Madara, Sasuke) passam a conceder os IMPLANTES e, com eles,
- * todas as habilidades do Mangekyou (Amaterasu, Tsukuyomi, Izanagi/Izanami, Susanoo, Rewind, Time Stop...).
- * Retirar o olho retira so o implante que ESTE addon concedeu. Sem o Mangekyou instalado, nada aqui faz nada.
+ * Os olhos Mangekyou/Eterno extraidos (Itachi, Shisui, Madara, Sasuke) concedem os IMPLANTES e, com eles, todas as
+ * habilidades do Mangekyou (Amaterasu, Tsukuyomi, Izanagi/Izanami, Susanoo, Rewind, Time Stop...).
+ * Os poderes sao PERMANENTES: depois de instalar o olho uma vez, retira-lo nao tira as habilidades. Elas so FUNCIONAM
+ * enquanto o jogador estiver com o Mangekyou Sharingan ativo (o proprio addon Mangekyou recusa o uso com "need_mangekyou"
+ * quando o estagio do dojutsu e menor que 2). Sem o Mangekyou instalado, nada aqui faz nada.
  */
 public final class MangekyouBridge {
     private MangekyouBridge() {}
@@ -57,13 +59,21 @@ public final class MangekyouBridge {
 
     // ------------------------------------------------------------------ olho -> implante
 
-    /** Implante (id) que um olho concede, ou null. O Mangekyou Eterno vem dos olhos do Itachi, entao mantem o Itachi. */
+    /**
+     * Implante (id) que um olho concede, ou null. O Mangekyou Eterno e de um personagem (Itachi, Shisui, Madara ou
+     * Sasuke) e concede o implante dele; um Eterno sem dono conhecido (comando/saves antigos) mantem o Itachi.
+     */
     @Nullable
     public static String implantIdOf(@Nullable Eye eye) {
         if (eye == null) return null;
         if (eye.type == EyeType.MANGEKYO && OWNERS.contains(eye.owner)) return eye.owner;
-        if (eye.type == EyeType.ETERNAL) return "itachi";
+        if (eye.type == EyeType.ETERNAL) return OWNERS.contains(eye.owner) ? eye.owner : "itachi";
         return null;
+    }
+
+    /** O dono tem Mangekyou (e Mangekyou Eterno) proprio no addon Mangekyou? */
+    public static boolean isOwner(@Nullable String owner) {
+        return owner != null && OWNERS.contains(owner);
     }
 
     private static Set<String> desired(PlayerEyes eyes) {
@@ -156,13 +166,17 @@ public final class MangekyouBridge {
 
     // ------------------------------------------------------------------ sincronizacao
 
-    /** Tudo que precisa ter sido instalado ao menos uma vez para liberar o Rinne Sharingan. */
-    private static final List<String> RINNE_REQUIREMENTS = List.of("itachi", "shisui", "madara", "sasuke", "byakugan", "rinnegan");
+    /**
+     * Tudo que precisa ter sido instalado ao menos uma vez para liberar o Rinne Sharingan: os 4 Mangekyous e o Rinnegan.
+     * O Byakugan NAO e exigido (mas, se instalado, continua sendo registrado) e o Mangekyou do Obito tambem nao existe aqui.
+     */
+    private static final List<String> RINNE_REQUIREMENTS = List.of("itachi", "shisui", "madara", "sasuke", "rinnegan");
 
     /**
      * Poderes PERMANENTES: instalou um olho Mangekyou (Itachi / Shisui / Madara / Sasuke) uma vez e o implante do
-     * Mangekyou, com todas as habilidades, fica para sempre, mesmo retirando o olho. O mesmo registro libera o Rinne
-     * Sharingan quando todos os olhos (os 4 Mangekyous, Byakugan e Rinnegan) ja foram instalados alguma vez.
+     * Mangekyou, com todas as habilidades, fica para sempre, mesmo retirando o olho (elas so funcionam com o Mangekyou
+     * Sharingan ativo). O mesmo registro libera o Rinne Sharingan quando os 4 Mangekyous e o Rinnegan ja foram
+     * instalados alguma vez (Byakugan e Mangekyou do Obito sao opcionais / nao contam).
      * Cegueira do Mangekyou: enquanto cego, nao entram implantes novos (regra dele); quem cura e {@link #onInstalled}.
      */
     public static void sync(ServerPlayer player, PlayerEyes eyes) {
@@ -203,14 +217,22 @@ public final class MangekyouBridge {
     }
 
     /**
-     * Chamado logo depois de instalar um olho. Se o jogador esta cego (Izanagi/Izanami do Mangekyou) e o olho e o
-     * Mangekyou do MESMO personagem que causou a cegueira, o Mangekyou devolve a visao (mesma regra dos itens dele).
+     * Chamado logo depois de instalar um olho.
+     * <ul>
+     *   <li>Se o jogador esta cego (Izanagi/Izanami do Mangekyou) e o olho e o Mangekyou do MESMO personagem que causou a
+     *       cegueira, o Mangekyou devolve a visao (mesma regra dos itens dele).</li>
+     *   <li>Senao, o personagem do olho instalado vira o implante ATIVO (como o implante por item fazia): o Susanoo e a
+     *       aparencia passam a ser os dele. Os implantes anteriores e suas habilidades continuam.</li>
+     * </ul>
      */
     public static void onInstalled(ServerPlayer player, PlayerEyes eyes, Eye incoming) {
         if (!isLoaded() || !resolve()) return;
         String id = implantIdOf(incoming);
         if (id == null) return;
-        if ((player.getPersistentData().getInt(TAG_BLIND_MASK) & 3) == 0) return;
+        if ((player.getPersistentData().getInt(TAG_BLIND_MASK) & 3) == 0) {
+            addQuietly(player, id, true);
+            return;
+        }
         Object implant = implantObject(id);
         if (implant != null) applyImplant(player, implant);
     }
