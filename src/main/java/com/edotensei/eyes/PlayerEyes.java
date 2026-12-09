@@ -32,6 +32,10 @@ public final class PlayerEyes {
      * Mangekyou nunca sao tocados.
      */
     public String grantedImplants = "";
+    /** Registro PERMANENTE de tudo que ja foi instalado (itachi, shisui, madara, sasuke, byakugan, rinnegan). */
+    public String everEyes = "";
+    /** O Rinne Sharingan do Mangekyou ja foi liberado (todos os olhos ja instalados). */
+    public boolean rinneUnlocked;
 
     public Eye get(EyeSide side) {
         return side == EyeSide.LEFT ? left : right;
@@ -71,6 +75,8 @@ public final class PlayerEyes {
         c.nativeSharingan = nativeSharingan;
         c.nativeByakugan = nativeByakugan;
         c.grantedImplants = grantedImplants;
+        c.everEyes = everEyes;
+        c.rinneUnlocked = rinneUnlocked;
         return c;
     }
 
@@ -87,6 +93,8 @@ public final class PlayerEyes {
         tag.putBoolean("NativeS", nativeSharingan);
         tag.putBoolean("NativeB", nativeByakugan);
         tag.putString("GrantedImplants", grantedImplants);
+        tag.putString("EverEyes", everEyes);
+        tag.putBoolean("RinneUnlocked", rinneUnlocked);
         return tag;
     }
 
@@ -104,6 +112,8 @@ public final class PlayerEyes {
         eyes.nativeSharingan = tag.getBoolean("NativeS");
         eyes.nativeByakugan = tag.getBoolean("NativeB");
         eyes.grantedImplants = tag.getString("GrantedImplants");
+        eyes.everEyes = tag.getString("EverEyes");
+        eyes.rinneUnlocked = tag.getBoolean("RinneUnlocked");
         return eyes;
     }
 

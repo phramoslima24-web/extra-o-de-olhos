@@ -54,7 +54,9 @@ Sem o Mangekyou instalado nada disso faz nada (tudo é por reflexão, sem depend
 | Madara | Rewind, Time Stop, Yasaka no Magatama, Clones de Susanoo, Izanagi e Izanami |
 | Sasuke | Novo Amaterasu (+ Susanoo original do Narutoto) |
 * O Mangekyou Eterno (feito com os dois olhos do Itachi) mantém o implante do Itachi.
-* Retirar o olho (**P** / **SHIFT + P**) retira só o implante que **este addon** concedeu, e só se não sobrou outro olho do mesmo dono. Implantes obtidos pelos itens do próprio Mangekyou (ou pelo sorteio dele) nunca são tocados.
+* **Poderes permanentes:** instalou um olho Mangekyou uma vez e o implante (com todas as habilidades) fica para sempre, mesmo retirando o olho depois.
+* **Rinne Sharingan vermelho:** quando você já tiver instalado alguma vez os 4 Mangekyous (Itachi, Shisui, Madara, Sasuke), o Byakugan e o Rinnegan, o addon libera o implante Rinne Sharingan do Mangekyou (Mugen Tsukuyomi, Raízes do Shinju, Amenominaka). Acontece uma vez, com aviso no chat.
+* Nenhuma mensagem de "você já possui..." aparece: os implantes são concedidos em silêncio.
 * **Cegueira do Izanagi/Izanami:** instalar o olho extraído do **mesmo personagem** que causou a cegueira devolve a visão (mesma regra dos itens do Mangekyou). Enquanto cego, o Mangekyou não aceita implantes novos.
 * Para usar as habilidades continua valendo a regra do Mangekyou: a forma Mangekyou precisa estar ativa (tecla de upgrade do Narutoto).
 

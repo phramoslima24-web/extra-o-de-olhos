@@ -10,6 +10,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fml.ModList;
@@ -34,6 +35,7 @@ public final class MangekyouBridge {
     // Chaves de NBT do proprio Mangekyou (dados persistentes do jogador)
     private static final String TAG_EYES = "mkaddon_eyes";
     private static final String TAG_ACTIVE = "mkaddon_implant";
+    private static final String TAG_AWAKENED = "mkaddon_awakened";
     private static final String TAG_BLIND_MASK = "mkaddon_blind_mask";
 
     /** Donos de olho que possuem implante no Mangekyou (o id do implante e o proprio dono). */
@@ -90,6 +92,7 @@ public final class MangekyouBridge {
     private static Method byId;
     private static Method apply;
     private static Method syncImplant;
+    private static Method grantBar;
 
     private static synchronized boolean resolve() {
         if (resolved) return ok;
@@ -100,6 +103,7 @@ public final class MangekyouBridge {
             byId = implant.getMethod("byId", String.class);
             apply = implants.getMethod("apply", ServerPlayer.class, implant);
             syncImplant = implants.getMethod("sync", ServerPlayer.class);
+            grantBar = implants.getMethod("grantBar", ServerPlayer.class);
             ok = true;
         } catch (Throwable t) {
             ok = false;
@@ -125,6 +129,24 @@ public final class MangekyouBridge {
         }
     }
 
+    /**
+     * Concede o implante gravando direto nos dados do Mangekyou, SEM passar por Implants.apply: assim nunca aparece a
+     * mensagem "voce ja possui o Mangekyou de..." (nem repete a cada tick) e nao ha como falhar e tentar de novo.
+     */
+    private static void addQuietly(ServerPlayer player, String id, boolean makeActive) {
+        CompoundTag data = player.getPersistentData();
+        List<String> list = parse(data.getString(TAG_EYES));
+        if (!list.contains(id)) list.add(id);
+        data.putString(TAG_EYES, String.join(",", list));
+        if (makeActive || data.getString(TAG_ACTIVE).isEmpty()) data.putString(TAG_ACTIVE, id);
+        data.putBoolean(TAG_AWAKENED, true);
+        syncToClients(player);
+        try {
+            grantBar.invoke(null, player); // jutsus na barra do Narutoto (so se o Mangekyou estiver ativo)
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void syncToClients(ServerPlayer player) {
         try {
             syncImplant.invoke(null, player);
@@ -134,60 +156,48 @@ public final class MangekyouBridge {
 
     // ------------------------------------------------------------------ sincronizacao
 
+    /** Tudo que precisa ter sido instalado ao menos uma vez para liberar o Rinne Sharingan. */
+    private static final List<String> RINNE_REQUIREMENTS = List.of("itachi", "shisui", "madara", "sasuke", "byakugan", "rinnegan");
+
     /**
-     * Deixa os implantes do Mangekyou coerentes com os olhos instalados: concede o implante de cada olho Mangekyou
-     * (Itachi / Shisui / Madara / Sasuke) e retira os que ESTE addon concedeu e nao tem mais olho correspondente.
-     * Barato: so mexe no Mangekyou quando ha diferenca. Cegueira do Mangekyou: enquanto cego, nao entram implantes novos
-     * (regra do proprio Mangekyou); quem cura e {@link #onInstalled}.
+     * Poderes PERMANENTES: instalou um olho Mangekyou (Itachi / Shisui / Madara / Sasuke) uma vez e o implante do
+     * Mangekyou, com todas as habilidades, fica para sempre, mesmo retirando o olho. O mesmo registro libera o Rinne
+     * Sharingan quando todos os olhos (os 4 Mangekyous, Byakugan e Rinnegan) ja foram instalados alguma vez.
+     * Cegueira do Mangekyou: enquanto cego, nao entram implantes novos (regra dele); quem cura e {@link #onInstalled}.
      */
     public static void sync(ServerPlayer player, PlayerEyes eyes) {
         if (!isLoaded() || !resolve()) return;
-        Set<String> desired = desired(eyes);
-        Set<String> granted = new LinkedHashSet<>(parse(eyes.grantedImplants));
-        if (desired.isEmpty() && granted.isEmpty()) return;
+        Set<String> ever = new LinkedHashSet<>(parse(eyes.everEyes));
+        boolean changed = false;
+        for (String id : desired(eyes)) if (ever.add(id)) changed = true;
+        if (eyes.has(EyeType.BYAKUGAN) && ever.add("byakugan")) changed = true;
+        if (eyes.has(EyeType.RINNEGAN) && ever.add("rinnegan")) changed = true;
 
         CompoundTag data = player.getPersistentData();
-        List<String> current = parse(data.getString(TAG_EYES));
-        String active = data.getString(TAG_ACTIVE);
-        if (!active.isEmpty() && !current.contains(active)) current.add(active); // saves antigos so tinham o olho ativo
-
-        boolean grantedChanged = false;
-
-        // 1) retira o que este addon concedeu e nao esta mais nos olhos
-        boolean removed = false;
-        for (String id : new ArrayList<>(granted)) {
-            if (desired.contains(id)) continue;
-            granted.remove(id);
-            grantedChanged = true;
-            if (current.remove(id)) removed = true;
-        }
-        if (removed) {
-            data.putString(TAG_EYES, String.join(",", current));
-            String act = data.getString(TAG_ACTIVE);
-            if (!current.contains(act)) {
-                if (current.isEmpty()) data.remove(TAG_ACTIVE);
-                else data.putString(TAG_ACTIVE, current.get(0));
-            }
-            syncToClients(player);
-        }
-
-        // 2) concede o que os olhos pedem (o proprio Mangekyou cuida de jutsus, barra, som e sincronizacao)
         boolean blind = (data.getInt(TAG_BLIND_MASK) & 3) != 0;
         if (!blind) {
-            for (String id : desired) {
-                if (current.contains(id)) continue;
-                Object implant = implantObject(id);
-                if (implant == null) continue;
-                if (applyImplant(player, implant)) {
+            List<String> current = parse(data.getString(TAG_EYES));
+            String active = data.getString(TAG_ACTIVE);
+            if (!active.isEmpty() && !current.contains(active)) current.add(active);
+            for (String id : ever) {
+                if (OWNERS.contains(id) && !current.contains(id)) {
+                    addQuietly(player, id, false);
                     current.add(id);
-                    granted.add(id);
-                    grantedChanged = true;
+                }
+            }
+            if (ever.containsAll(RINNE_REQUIREMENTS)) {
+                if (!eyes.rinneUnlocked) {
+                    eyes.rinneUnlocked = true;
+                    changed = true;
+                    addQuietly(player, "rinne", true);
+                    player.sendSystemMessage(Component.translatable("message.edotensei.rinne_unlocked"));
+                } else if (!current.contains("rinne")) {
+                    addQuietly(player, "rinne", false);
                 }
             }
         }
-
-        if (grantedChanged) {
-            eyes.grantedImplants = String.join(",", granted);
+        if (changed) {
+            eyes.everEyes = String.join(",", ever);
             eyes.save(player);
         }
     }
@@ -200,17 +210,9 @@ public final class MangekyouBridge {
         if (!isLoaded() || !resolve()) return;
         String id = implantIdOf(incoming);
         if (id == null) return;
-        CompoundTag data = player.getPersistentData();
-        if ((data.getInt(TAG_BLIND_MASK) & 3) == 0) return;
-        boolean had = parse(data.getString(TAG_EYES)).contains(id);
+        if ((player.getPersistentData().getInt(TAG_BLIND_MASK) & 3) == 0) return;
         Object implant = implantObject(id);
-        if (implant == null) return;
-        if (applyImplant(player, implant) && !had) {
-            Set<String> granted = new LinkedHashSet<>(parse(eyes.grantedImplants));
-            granted.add(id);
-            eyes.grantedImplants = String.join(",", granted);
-            eyes.save(player);
-        }
+        if (implant != null) applyImplant(player, implant);
     }
 
     // ------------------------------------------------------------------ cliente (render)
