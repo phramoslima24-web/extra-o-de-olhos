@@ -477,6 +477,14 @@ public final class EyeManager {
                 }
             }
         }
+        // (2b) Eterno DE VERDADE: com olhos Eternos e o Mangekyou ativo (forma 2), a forma sobe para 3 como no Narutoto
+        //      original (KillItachiAutoUpgrade). Sem isso o olho so teria o nome e a textura de Eterno.
+        if (allowPromotion && form == 2 && eyes.sharinganLevel() >= 3) {
+            NarutoBridge.setDouble(vars, "if_sharigan", 3);
+            NarutoBridge.setDouble(vars, "mangekyo_count", 0);
+            form = 3;
+            varsChanged = true;
+        }
         // Caminho do Sasuke: qualquer olho Mangekyou/Eterno que pertenceu ao Sasuke
         for (EyeSide side : EyeSide.values()) {
             Eye eye = eyes.get(side);

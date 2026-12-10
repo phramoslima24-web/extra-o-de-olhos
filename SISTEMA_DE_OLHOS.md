@@ -71,6 +71,7 @@ Sem o Mangekyou instalado nada disso faz nada (tudo é por reflexão, sem depend
 * Despertou o **Mangekyou Eterno uma vez** (os dois olhos do Itachi, depois do caminho do Sasuke) e isso fica para sempre: a partir daí **todo olho Mangekyou** (Itachi, Shisui, Madara, Sasuke, Obito...) que você instalar, ou que já esteja nos olhos, **vira Eterno**.
 * O olho Eterno **guarda o dono** (Itachi, Shisui, Madara...): é o dono que define a textura Eterna (as do addon Mangekyou) e as habilidades concedidas. Antes todo Eterno virava "Sasuke".
 * Quem nasce com o Mangekyou do Sasuke começa normal; ao matar o Itachi, pegar os olhos dele e despertar o Eterno, o Mangekyou do Sasuke e todos os outros passam a Eternos.
+* **Eterno de verdade:** com olhos Eternos e o Mangekyou ativo, a forma do Narutoto sobe sozinha para 3 (Eterno), como no mod original. Com o Mangekyou 2.9.1, o Eterno **não cega** (Izanagi/Izanami não cobram a visão) e cura qualquer cegueira.
 * Com o addon Mangekyou **2.9.1**, o menu de dojutsu do Narutoto lista os jutsus de **todos** os olhos (com roda do mouse para rolar) para você colocar cada um no slot da barra que quiser. O Obito também concede os jutsus dele (Kamui etc.).
 
 ## Compilação
