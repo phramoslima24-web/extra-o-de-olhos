@@ -39,7 +39,7 @@ public final class MangekyouBridge {
     private static final String TAG_BLIND_MASK = "mkaddon_blind_mask";
 
     /** Donos de olho que possuem implante no Mangekyou (o id do implante e o proprio dono). */
-    private static final Set<String> OWNERS = Set.of("itachi", "shisui", "madara", "sasuke");
+    private static final Set<String> OWNERS = Set.of("itachi", "shisui", "madara", "sasuke", "obito");
 
     private static Boolean loaded;
 
@@ -57,21 +57,23 @@ public final class MangekyouBridge {
 
     // ------------------------------------------------------------------ olho -> implante
 
-    /** Implante (id) que um olho concede, ou null. O Mangekyou Eterno vem dos olhos do Itachi, entao mantem o Itachi. */
+    /** Implante (id) que um olho concede, ou null. Mangekyou e Mangekyou Eterno concedem o implante do DONO do olho. */
     @Nullable
     public static String implantIdOf(@Nullable Eye eye) {
         if (eye == null) return null;
-        if (eye.type == EyeType.MANGEKYO && OWNERS.contains(eye.owner)) return eye.owner;
-        if (eye.type == EyeType.ETERNAL) return "itachi";
+        if ((eye.type == EyeType.MANGEKYO || eye.type == EyeType.ETERNAL) && OWNERS.contains(eye.owner)) return eye.owner;
+        if (eye.type == EyeType.ETERNAL) return "itachi"; // Eterno sem dono conhecido vem dos olhos do Itachi
         return null;
     }
 
     private static Set<String> desired(PlayerEyes eyes) {
         Set<String> out = new LinkedHashSet<>();
-        String l = implantIdOf(eyes.left);
-        String r = implantIdOf(eyes.right);
-        if (l != null) out.add(l);
-        if (r != null) out.add(r);
+        for (Eye eye : new Eye[] {eyes.left, eyes.right}) {
+            String id = implantIdOf(eye);
+            if (id != null) out.add(id);
+            // Eterno de saves antigos (dono "sasuke"): nasceu dos olhos do Itachi
+            if (eye != null && eye.type == EyeType.ETERNAL && "sasuke".equals(eye.owner)) out.add("itachi");
+        }
         return out;
     }
 

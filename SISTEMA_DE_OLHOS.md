@@ -1,6 +1,6 @@
 # Extração de Olhos — sistema de extração e transplante de olhos (Dojutsus)
 
-Integrado ao addon Edo Tensei (`com.edotensei.eyes`, versão 1.3.0). Requer o Narutoto 0.4.x (Forge 1.20.1). O addon **Mangekyou (2.8.0)** é opcional: com ele instalado, os olhos extraídos concedem as habilidades dele (seção abaixo).
+Integrado ao addon Edo Tensei (`com.edotensei.eyes`, versão 1.4.0). Requer o Narutoto 0.4.x (Forge 1.20.1). O addon **Mangekyou (2.8.0)** é opcional: com ele instalado, os olhos extraídos concedem as habilidades dele (seção abaixo).
 
 ## Como usar
 | Ação | Como |
@@ -66,6 +66,12 @@ Sem o Mangekyou instalado nada disso faz nada (tudo é por reflexão, sem depend
 * Madara e Shisui revividos (ou selvagens) ganham habilidades do Mangekyou quando o addon está instalado: **Madara** — *Rewind* (volta ao lugar e à vida de ~5 s atrás quando está quase morrendo) e *Time Stop* (congela o alvo por 3 s); **Shisui** — *Novo Amaterasu* (fogo preto que segue o alvo por 10 s).
 * O addon Mangekyou 2.8.0 já larga o olho do Itachi/Sasuke sozinho; por isso o drop extra do Itachi que existia aqui foi **removido** (dropava em dobro).
 * Ninjas **revividos** (e os sacrificados no ritual) **não largam** olhos do Mangekyou, e o corpo de um ninja que estava revivido **não permite extrair olhos** (não dá para multiplicar Dojutsus revivendo o Itachi).
+
+## Mangekyou Eterno em cadeia (1.4.0)
+* Despertou o **Mangekyou Eterno uma vez** (os dois olhos do Itachi, depois do caminho do Sasuke) e isso fica para sempre: a partir daí **todo olho Mangekyou** (Itachi, Shisui, Madara, Sasuke, Obito...) que você instalar, ou que já esteja nos olhos, **vira Eterno**.
+* O olho Eterno **guarda o dono** (Itachi, Shisui, Madara...): é o dono que define a textura Eterna (as do addon Mangekyou) e as habilidades concedidas. Antes todo Eterno virava "Sasuke".
+* Quem nasce com o Mangekyou do Sasuke começa normal; ao matar o Itachi, pegar os olhos dele e despertar o Eterno, o Mangekyou do Sasuke e todos os outros passam a Eternos.
+* Com o addon Mangekyou **2.9.1**, o menu de dojutsu do Narutoto lista os jutsus de **todos** os olhos (com roda do mouse para rolar) para você colocar cada um no slot da barra que quiser. O Obito também concede os jutsus dele (Kamui etc.).
 
 ## Compilação
 `.github/workflows/build.yml` — roda em push para `main`/`master`, em pull request e manualmente (*Actions → Build mod → Run workflow*). Usa Java 17, Gradle 8.8 (`gradle/actions/setup-gradle`) e publica `build/libs/*.jar` como artefato `edotensei-addon`.

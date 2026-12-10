@@ -234,6 +234,8 @@ public final class EyeManager {
             initialize(player, eyes);
             eyes = PlayerEyes.load(player);
         }
+        // Depois do primeiro Mangekyou Eterno, TODO Mangekyou instalado (Itachi, Shisui, Madara, Sasuke, Obito...) vira Eterno
+        if (eyes.eternalUnlocked && incoming.type == EyeType.MANGEKYO) incoming = new Eye(EyeType.ETERNAL, incoming.owner);
         Eye current = eyes.get(side);
         if (current.type != EyeType.REMOVED && current.equals(incoming)) {
             player.displayClientMessage(Component.translatable("message.edotensei.eye_same", sideName(side)), true);
@@ -444,6 +446,23 @@ public final class EyeManager {
             }
         }
 
+        // (1c) Mangekyou Eterno: ter um olho Eterno desbloqueia (para sempre) que todo Mangekyou vire Eterno
+        for (EyeSide side : EyeSide.values()) {
+            if (eyes.get(side).type == EyeType.ETERNAL && !eyes.eternalUnlocked) {
+                eyes.eternalUnlocked = true;
+                eyesChanged = true;
+            }
+        }
+        if (eyes.eternalUnlocked) {
+            for (EyeSide side : EyeSide.values()) {
+                Eye eye = eyes.get(side);
+                if (eye.type == EyeType.MANGEKYO) {
+                    eyes.set(side, new Eye(EyeType.ETERNAL, eye.owner));
+                    eyesChanged = true;
+                }
+            }
+        }
+
         // (2) Evolucao pela tecla de upgrade do Narutoto (Sharingan -> Mangekyou). O Eterno NUNCA vem da forma
         //     ativa: so existe com olhos Eternos (despertados com os olhos do Itachi do mod).
         int form = (int) NarutoBridge.getDouble(vars, "if_sharigan", 0);
@@ -597,13 +616,16 @@ public final class EyeManager {
      * (os do mod, extraidos do cadaver) nos DOIS olhos desperta o Eterno. Retorna true se despertou.
      */
     private static boolean tryAwakenEternal(ServerPlayer player, PlayerEyes eyes) {
+        if (eyes.eternalUnlocked) return false; // ja desbloqueado: o enforce converte todo Mangekyou em Eterno
         if (!isItachiMangekyo(eyes.left) || !isItachiMangekyo(eyes.right)) return false;
         if (!eyes.sasukePath) {
             player.displayClientMessage(Component.translatable("message.edotensei.eternal_needs_sasuke"), false);
             return false;
         }
-        eyes.left = new Eye(EyeType.ETERNAL, "sasuke");
-        eyes.right = new Eye(EyeType.ETERNAL, "sasuke");
+        // O Eterno guarda o dono dos olhos (Itachi): e ele que define a textura e as habilidades do Mangekyou
+        eyes.left = new Eye(EyeType.ETERNAL, "itachi");
+        eyes.right = new Eye(EyeType.ETERNAL, "itachi");
+        eyes.eternalUnlocked = true;
         eyes.save(player);
         if (player.level() instanceof ServerLevel level) {
             level.sendParticles(new DustParticleOptions(new Vector3f(0.55F, 0.0F, 0.7F), 1.4F),

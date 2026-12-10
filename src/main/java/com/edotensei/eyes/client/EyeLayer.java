@@ -39,7 +39,7 @@ public class EyeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
     private static final float STRIP_HALF = 2.1F;
     private static final float STRIP_U0 = 673F / 1500F, STRIP_U1 = 827F / 1500F, STRIP_V0 = 725F / 1500F, STRIP_V1 = 820F / 1500F;
     /** Quem tem textura de Mangekyou / Mangekyou Eterno no addon (o Rinne so tem a comum). */
-    private static final java.util.Set<String> STRIP_OWNERS = java.util.Set.of("itachi", "shisui", "madara", "sasuke");
+    private static final java.util.Set<String> STRIP_OWNERS = java.util.Set.of("itachi", "shisui", "madara", "sasuke", "obito");
     /** Quem tem versao "cega" (Izanagi/Izanami). */
     private static final java.util.Set<String> BLIND_OWNERS = java.util.Set.of("itachi", "shisui", "madara");
 
@@ -126,8 +126,13 @@ public class EyeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
                 int level = Math.min(eye.type.level, form);
                 if (level >= 4) return new Tex(RINNEGAN, false);
                 if (level >= 3) {
-                    // Eterno: com o addon Mangekyou, a textura Eterna do personagem do implante
-                    Tex mk = mangekyouTexture(implant, true, blind, blindOwner);
+                    // Eterno: com o addon Mangekyou, a textura Eterna do DONO do olho (ou do implante ativo)
+                    Tex mk = null;
+                    String eternalOwner = eye.owner.toLowerCase();
+                    if (MangekyouBridge.isLoaded() && STRIP_OWNERS.contains(eternalOwner)) {
+                        mk = mangekyouTexture(eternalOwner, true, blind, blindOwner);
+                    }
+                    if (mk == null) mk = mangekyouTexture(implant, true, blind, blindOwner);
                     return mk != null ? mk : new Tex(ETERNAL, false);
                 }
                 if (level == 2) {
