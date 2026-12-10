@@ -36,11 +36,6 @@ public final class PlayerEyes {
     public String everEyes = "";
     /** O Rinne Sharingan do Mangekyou ja foi liberado (todos os olhos ja instalados). */
     public boolean rinneUnlocked;
-    /**
-     * O Mangekyou Eterno ja foi liberado (permanente). A 1a vez so desperta pelo caminho do Sasuke + os dois olhos do
-     * Itachi; depois disso, o par de olhos Mangekyou de qualquer personagem (Itachi, Shisui, Madara, Sasuke) vira Eterno.
-     */
-    public boolean eternalUnlocked;
 
     public Eye get(EyeSide side) {
         return side == EyeSide.LEFT ? left : right;
@@ -82,7 +77,6 @@ public final class PlayerEyes {
         c.grantedImplants = grantedImplants;
         c.everEyes = everEyes;
         c.rinneUnlocked = rinneUnlocked;
-        c.eternalUnlocked = eternalUnlocked;
         return c;
     }
 
@@ -101,7 +95,6 @@ public final class PlayerEyes {
         tag.putString("GrantedImplants", grantedImplants);
         tag.putString("EverEyes", everEyes);
         tag.putBoolean("RinneUnlocked", rinneUnlocked);
-        tag.putBoolean("EternalUnlocked", eternalUnlocked);
         return tag;
     }
 
@@ -121,7 +114,6 @@ public final class PlayerEyes {
         eyes.grantedImplants = tag.getString("GrantedImplants");
         eyes.everEyes = tag.getString("EverEyes");
         eyes.rinneUnlocked = tag.getBoolean("RinneUnlocked");
-        eyes.eternalUnlocked = tag.getBoolean("EternalUnlocked");
         return eyes;
     }
 

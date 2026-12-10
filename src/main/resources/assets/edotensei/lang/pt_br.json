@@ -89,12 +89,11 @@
   "message.edotensei.eye_busy": "Você já está realizando um procedimento nos olhos.",
   "message.edotensei.eye_same": "%s já possui este olho.",
   "message.edotensei.eye_installed": "%s instalado: %s.",
-  "message.edotensei.eternal_blocked": "§cO Mangekyou Eterno não desperta mais por esse caminho. Tendo possuído o Mangekyou do Sasuke, instale os Mangekyous do Itachi (extraídos do corpo dele) nos DOIS olhos; depois disso, o par de qualquer personagem vira Eterno.",
+  "message.edotensei.eternal_blocked": "§cO Mangekyou Eterno não desperta mais por esse caminho. Instale os olhos Mangekyou do Itachi (extraídos do corpo dele) nos DOIS olhos.",
   "message.edotensei.eternal_needs_sasuke": "§7Os olhos do Itachi estão instalados, mas falta ter possuído o Mangekyou do Sasuke para despertar o Eterno.",
-  "message.edotensei.eternal_awakened": "§5Seus olhos despertaram o Mangekyou Eterno de %s!",
+  "message.edotensei.eternal_awakened": "§5Seus olhos despertaram o Mangekyou Eterno!",
   "item.edotensei.rinnegan_eye": "Olho com Rinnegan",
   "eye.edotensei.rinnegan": "Rinnegan",
   "eye_owner.edotensei.pain": "Pain (Nagato)",
-  "message.edotensei.rinne_unlocked": "§4O poder de todos os olhos despertou (os 4 Mangekyous e o Rinnegan): o Rinne Sharingan vermelho foi liberado!",
-  "message.edotensei.eternal_locked": "§7O Mangekyou Eterno ainda não foi liberado: primeiro instale os dois olhos do Itachi (tendo possuído o Mangekyou do Sasuke). Depois, o par de qualquer personagem vira Eterno."
+  "message.edotensei.rinne_unlocked": "§4O poder de todos os olhos despertou: o Rinne Sharingan vermelho foi liberado!"
 }

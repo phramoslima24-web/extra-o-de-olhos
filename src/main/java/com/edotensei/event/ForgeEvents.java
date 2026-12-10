@@ -161,23 +161,14 @@ public final class ForgeEvents {
     private static final String MANGEKYOU_NAMESPACE = "narutoto_mangekyou";
 
     /**
-     * Os olhos Mangekyou NAO caem mais de ninguem: so se conseguem EXTRAINDO o olho do cadaver.
-     * - O addon Mangekyou 2.9.0 ja nao larga mais nada.
-     * - O Narutoto original larga o olho do Itachi (itachi_eyeball) ao morrer o Itachi NPC: esse drop e removido aqui.
-     * Alem disso, ninjas REVIVIDOS pelo Edo Tensei (e os sacrificados no ritual) nunca largam itens do addon Mangekyou
-     * (protecao extra, caso uma versao antiga dele ainda esteja instalada).
+     * Addon Mangekyou 2.8+: ele mesmo larga o Mangekyou do Itachi/Sasuke (EyeDrops), por isso o drop extra do Itachi
+     * que existia aqui foi removido (senao o olho dropava em dobro). Em compensacao, ninjas REVIVIDOS pelo Edo Tensei
+     * (e os sacrificados no ritual) nunca largam os olhos do Mangekyou: evita farmar implantes revivendo o Itachi.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide) return;
-        ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
-        if (type != null && "narutoto".equals(type.getNamespace()) && "itachi_npc".equals(type.getPath())) {
-            event.getDrops().removeIf(drop -> {
-                ResourceLocation id = ForgeRegistries.ITEMS.getKey(drop.getItem().getItem());
-                return id != null && "narutoto".equals(id.getNamespace()) && "itachi_eyeball".equals(id.getPath());
-            });
-        }
         boolean revived = EdoTargets.ownerOf(entity) != null;
         boolean sacrificed = entity.getPersistentData().getBoolean(EdoTargets.NO_CORPSE_TAG);
         if (!revived && !sacrificed) return;

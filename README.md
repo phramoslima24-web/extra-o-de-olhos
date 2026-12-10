@@ -44,12 +44,10 @@ Aprender = conceder o advancement do Narutoto (`nature_wood`, `learn_hiraishin`,
 O comando usado pelos botoes e `/edotensei_aprender <mokuton|hiraishin|suiton|raiton>`.
 
 ## Compatibilidade com o addon Mangekyou 2.8.0 (opcional)
-- Olhos Mangekyou extraidos (Itachi, Shisui, Madara, Sasuke) concedem os **implantes e habilidades** do Mangekyou ao serem instalados. **Os poderes sao permanentes** (retirar o olho nao tira as habilidades), mas **so funcionam com o Mangekyou Sharingan ativo**.
-- **Mangekyou Eterno:** 1o, tendo possuido o Mangekyou do Sasuke, instale os dois olhos do Itachi (libera o Eterno). Depois disso, o par de olhos do mesmo personagem (Itachi, Shisui, Madara ou Sasuke) vira o Eterno dele.
-- **Rinne Sharingan vermelho:** liberado ao instalar uma vez os 4 Mangekyous + o Rinnegan (Byakugan e Obito opcionais).
+- Olhos Mangekyou extraidos (Itachi, Shisui, Madara, Sasuke) concedem os **implantes e habilidades** do Mangekyou ao serem instalados; retirar o olho retira o implante que o addon concedeu.
 - Instalar o olho do mesmo personagem que causou a cegueira (Izanagi/Izanami) devolve a visao.
 - **Madara** revivido: Rewind e Time Stop. **Shisui** revivido: Novo Amaterasu. Revividos nao largam olhos do Mangekyou e o corpo deles nao permite extracao.
-- Nenhum Mangekyou cai mais de NPC: so por extracao (o `itachi_eyeball` original do Narutoto tambem foi removido do drop do Itachi).
+- O drop extra do Itachi foi removido (o Mangekyou 2.8.0 ja larga o olho dele).
 Detalhes em `SISTEMA_DE_OLHOS.md`.
 
 ## Observacoes

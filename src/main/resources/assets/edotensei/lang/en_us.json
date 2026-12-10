@@ -89,12 +89,11 @@
   "message.edotensei.eye_busy": "You are already performing an eye procedure.",
   "message.edotensei.eye_same": "%s already has this eye.",
   "message.edotensei.eye_installed": "%s installed: %s.",
-  "message.edotensei.eternal_blocked": "§cThe Eternal Mangekyo no longer awakens this way. Having possessed Sasuke's Mangekyo, install Itachi's Mangekyo eyes (taken from his body) in BOTH eyes; after that, a pair from any character becomes Eternal.",
+  "message.edotensei.eternal_blocked": "§cThe Eternal Mangekyo no longer awakens this way. Install Itachi's Mangekyo eyes (taken from his body) in BOTH eyes.",
   "message.edotensei.eternal_needs_sasuke": "§7Itachi's eyes are installed, but you must have possessed Sasuke's Mangekyo to awaken the Eternal.",
-  "message.edotensei.eternal_awakened": "§5Your eyes awakened %s's Eternal Mangekyo!",
+  "message.edotensei.eternal_awakened": "§5Your eyes awakened the Eternal Mangekyo!",
   "item.edotensei.rinnegan_eye": "Rinnegan Eye",
   "eye.edotensei.rinnegan": "Rinnegan",
   "eye_owner.edotensei.pain": "Pain (Nagato)",
-  "message.edotensei.rinne_unlocked": "§4The power of every eye has awakened (all 4 Mangekyos and the Rinnegan): the red Rinne Sharingan is unlocked!",
-  "message.edotensei.eternal_locked": "§7The Eternal Mangekyo is not unlocked yet: first install both of Itachi's eyes (having possessed Sasuke's Mangekyo). After that, a pair from any character becomes Eternal."
+  "message.edotensei.rinne_unlocked": "§4The power of every eye has awakened: the red Rinne Sharingan is unlocked!"
 }

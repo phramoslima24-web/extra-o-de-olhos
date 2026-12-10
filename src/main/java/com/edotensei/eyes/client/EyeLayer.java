@@ -126,19 +126,14 @@ public class EyeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
                 int level = Math.min(eye.type.level, form);
                 if (level >= 4) return new Tex(RINNEGAN, false);
                 if (level >= 3) {
-                    // Eterno: com o addon Mangekyou, a textura Eterna do personagem DONO do olho (Itachi, Shisui, Madara,
-                    // Sasuke); sem dono conhecido, a do implante ativo. Sem o addon, a textura Eterna do Narutoto.
-                    Tex mk = null;
-                    if (MangekyouBridge.isLoaded()) {
-                        String owner = eye.owner.toLowerCase();
-                        mk = mangekyouTexture(STRIP_OWNERS.contains(owner) ? owner : implant, true, blind, blindOwner);
-                    }
+                    // Eterno: com o addon Mangekyou, a textura Eterna do personagem do implante
+                    Tex mk = mangekyouTexture(implant, true, blind, blindOwner);
                     return mk != null ? mk : new Tex(ETERNAL, false);
                 }
                 if (level == 2) {
                     String owner = eye.owner.toLowerCase();
-                    // olho extraido de Itachi / Shisui / Madara / Sasuke: textura do Mangekyou dele (por olho)
-                    if (MangekyouBridge.isLoaded() && STRIP_OWNERS.contains(owner)) {
+                    // olho extraido de Itachi / Shisui / Madara: textura do Mangekyou dele (por olho)
+                    if (MangekyouBridge.isLoaded() && ("itachi".equals(owner) || "shisui".equals(owner) || "madara".equals(owner))) {
                         Tex mk = mangekyouTexture(owner, false, blind, blindOwner);
                         if (mk != null) return mk;
                     }
